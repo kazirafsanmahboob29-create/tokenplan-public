@@ -6,9 +6,9 @@ Independent research on the economics of AI usage, using large public records of
 
 ## Finding so far
 
-**Switching AI models mid-session means losing most of what was cached.**
+**Requests that follow a switch of AI model mid-session read far less from the cache.**
 
-AI services store ("cache") the text a model has already read, so it can be reused faster and often at a lower price. That stored text belongs to one model. In real sessions from a gateway that offers many models, I compared requests that stayed with a model against requests that switched, within one minute of the previous request.
+AI services store ("cache") the text a model has already read, so it can be reused faster and often at a lower price. That stored text normally works only for the model that built it. In real sessions from a gateway that offers many models, I compared requests that stayed with a model against requests that switched, within one minute of the previous request.
 
 | Sample | Input read from cache, same model | After switching |
 |---|---|---|
@@ -16,7 +16,9 @@ AI services store ("cache") the text a model has already read, so it can be reus
 | Nine other weeks, tested after the rule was fixed | 99% | 71% |
 
 - The gap appears at every time interval tested, in both samples.
-- Its direction is expected, because a cache cannot move between models. The contribution is its size in real use, and that it repeats.
+- Its direction is expected, because a cache normally works only for the model that built it. The contribution is its size in real use, and that it repeats.
+- **Open puzzle:** in the second sample, 71% of input was still cached right after a switch. Some quick changes may be two names for one model, or a return to a model used moments earlier. I have not explained it yet, so the size of the immediate loss is uncertain.
+- Switches are rare: each group rests on 20 to 99 sessions with a change.
 - It is an association in one gateway's traffic, not the causal cost of a switch.
 
 To reproduce it, download the FreeInference release (see Data) and run `python code/cache_switching.py /path/to/release`. Every estimate and verdict matches the original analysis. The 95% intervals differ slightly, because the original order of random draws could not be repeated.
