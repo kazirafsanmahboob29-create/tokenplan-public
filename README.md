@@ -13,11 +13,13 @@ AI services store ("cache") the text a model has already read, so it can be reus
 | Sample | Input read from cache, same model | After switching |
 |---|---|---|
 | First sample | 98% | 10% |
-| Nine later weeks, tested after the rule was fixed | 99% | 71% |
+| Nine other weeks, tested after the rule was fixed | 99% | 71% |
 
 - The gap appears at every time interval tested, in both samples.
 - Its direction is expected, because a cache cannot move between models. The contribution is its size in real use, and that it repeats.
 - It is an association in one gateway's traffic, not the causal cost of a switch.
+
+To reproduce it, download the FreeInference release (see Data) and run `python code/cache_switching.py /path/to/release`. Every estimate and verdict matches the original analysis. The 95% intervals differ slightly, because the original order of random draws could not be repeated.
 
 ## In progress
 
@@ -38,12 +40,11 @@ I have dropped more ideas than I have kept, usually because the answer was obvio
 
 | File | What it does |
 |---|---|
+| `code/cache_switching.py` | Reproduces the finding above from the public session data |
 | `code/chutes_extract.py` | Reduces 6.1 billion public AI requests to hourly totals, checking every file |
 | `code/chutes_launch.py` | Builds a table of model use by user and day, and finds model launches |
 | `code/launch_study.py` | Compares people who adopt a new model with similar people who do not. Method only: its result has not been opened |
 | `code/tests/` | Tests on invented data |
-
-The cache analysis code will be added after cleaning.
 
 ## Run the tests
 
@@ -53,14 +54,14 @@ pip install -r requirements.txt
 pytest -q code/tests
 ~~~
 
-Expected: 12 passed. The tests need no real data.
+Expected: 15 passed. The tests need no real data.
 
 ## Data
 
 No data are stored here. Please get them from their authors and follow their licenses.
 
 - Chutes trace: `harvardMadsys/chutes_metadata` on Hugging Face, CC BY 4.0. Nixon et al., "A Year in LLM Serving", arXiv:2608.13573.
-- Agent sessions: FreeInference traces from Harvard MaDSys, CC BY 4.0.
+- Agent sessions: `harvardMadsys/freeinference_agentic_trace` on Hugging Face, from Harvard MaDSys, CC BY 4.0. The exact version is named in `cache_switching.py`.
 
 Results are reported as totals only. I do not try to identify any user.
 
