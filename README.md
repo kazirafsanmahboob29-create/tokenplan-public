@@ -17,8 +17,8 @@ AI services store ("cache") the text a model has already read, so it can be reus
 
 - The gap appears at every time interval tested, in both samples.
 - Its direction is expected, because a cache normally works only for the model that built it. The contribution is its size in real use, and that it repeats.
-- **Open puzzle:** in the second sample, 71% of input was still cached right after a switch. Some quick changes may be two names for one model, or a return to a model used moments earlier. I have not explained it yet, so the size of the immediate loss is uncertain.
-- Switches are rare: each group rests on 20 to 99 sessions with a change.
+- **Open puzzle:** in the repeat, 71% of input was still cached within a minute of a switch. In exploratory checks, going back to a model used earlier explains part of it (79% cached on returns, 57% on first visits). Text shared between sessions, similar model names and a few large sessions do not explain the rest. The records show the model requested, not the one that served, so some changes of name may not be real changes of model.
+- Switches are rare: each group rests on 20 to 99 sessions with a change. The first row above rests on 22 and the second on 79, so the second is the safer figure.
 - It is an association in one gateway's traffic, not the causal cost of a switch.
 
 To reproduce it, download the FreeInference release (see Data) and run `python code/cache_switching.py /path/to/release`. Every estimate and verdict matches the original analysis. The 95% intervals differ slightly, because the original order of random draws could not be repeated.
