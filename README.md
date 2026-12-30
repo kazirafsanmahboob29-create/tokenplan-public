@@ -17,14 +17,35 @@ AI services store ("cache") the text a model has already read, so it can be reus
 
 - The gap appears at every time interval tested, in both samples.
 - Its direction is expected, because a cache normally works only for the model that built it. The contribution is its size in real use, and that it repeats.
-- **Open puzzle:** in the repeat, 71% of input was still cached within a minute of a switch. In exploratory checks, going back to a model used earlier explains part of it (79% cached on returns, 57% on first visits). Text shared between sessions, similar model names and a few large sessions do not explain the rest. The records show the model requested, not the one that served, so some changes of name may not be real changes of model.
+- **Open puzzle:** in the repeat, 71% of input was still cached within a minute of a switch. In exploratory checks, going back to a model used earlier explains part of it (79% cached on returns, 57% on first visits). Text shared between sessions, similar model names and a few large sessions do not explain the rest. Nor are the switches just changes of name: none of the 52 pairs of model names was documented as one model under two names (two pairs could not be resolved), and with clearly different models only, the figure is 73%. The records do not show which model actually answered.
+- **In tokens:** in the repeat, the typical request one to five minutes after a switch to a different model carried about 38,500 uncached tokens, against about 410 when the model stayed the same. This check is also exploratory.
 - Switches are rare: each group rests on 20 to 99 sessions with a change. The first row above rests on 22 and the second on 79, so the second is the safer figure.
 - It is an association in one gateway's traffic, not the causal cost of a switch.
 
+A two-page summary is in [docs/cache_switching_note.pdf](docs/cache_switching_note.pdf), definitions are in [METHODS.md](METHODS.md), and the estimates are in [results/cache_switching.csv](results/cache_switching.csv).
+
 To reproduce it, download the FreeInference release (see Data) and run `python code/cache_switching.py /path/to/release`. Every estimate and verdict matches the original analysis. The 95% intervals differ slightly, because the original order of random draws could not be repeated.
+
+## Use it: switch or stay?
+
+`code/switch_or_stay.py` turns the finding into a rule. Give it the length of your conversation, how many requests are left and two models' prices, and it says whether switching pays off on cost alone.
+
+~~~
+python code/switch_or_stay.py --context 80000 --calls 10 --stay 3 0.30 15 --move 1 0.10 5
+~~~
+
+With invented prices and an 80,000-token conversation:
+
+| The new model is | Switching pays off after |
+|---|---|
+| 67% cheaper | 1 to 3 more requests |
+| 17% cheaper | 8 to 22 more requests |
+
+The range covers how much stayed cached in my two samples (10% to 71%). It ignores quality, speed and retries. Published routing systems, such as Relay-Router (arXiv:2612.10269), also weigh this cost automatically; this is a small, transparent version you can check by hand.
 
 ## In progress
 
+- **Does the finding hold on a second service?** A larger test is being prepared. No result yet.
 - **Do real users respond to that cost?** Whether people switch less when a switch loses more. Feasibility stage; no result yet.
 - **Do AI hosts react to each other's prices?** Rules were fixed before the outcome was seen. A second sample is due in January 2027.
 
@@ -43,6 +64,7 @@ I have dropped more ideas than I have kept, usually because the answer was obvio
 | File | What it does |
 |---|---|
 | `code/cache_switching.py` | Reproduces the finding above from the public session data |
+| `code/switch_or_stay.py` | Works out whether switching models mid-task pays off |
 | `code/chutes_extract.py` | Reduces 6.1 billion public AI requests to hourly totals, checking every file |
 | `code/chutes_launch.py` | Builds a table of model use by user and day, and finds model launches |
 | `code/launch_study.py` | Compares people who adopt a new model with similar people who do not. Method only: its result has not been opened |
@@ -56,7 +78,7 @@ pip install -r requirements.txt
 pytest -q code/tests
 ~~~
 
-Expected: 15 passed. The tests need no real data.
+Expected: 21 passed. The tests need no real data.
 
 ## Data
 
