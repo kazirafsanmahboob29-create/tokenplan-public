@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The price of switching AI models mid-task</title>
+<meta name="description" content="A working paper by Kazi Rafsan Mahboob on what it costs an AI agent to change models in the middle of a task, and when a cheaper model is worth moving to.">
+<style>
+:root{color-scheme:dark;--night:#110a0e;--surface:#1c1118;--raised:#2c1b26;--rule:#4a3141;--text:#f3e3d6;--soft:#c4a3ae;--amber:#e8a36b;--warm:#f6c99a;--white:#ffe8cc;--rose:#a77a88}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--text);font:18px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-variant-numeric:tabular-nums}
+main{width:min(100% - 2.5rem,43rem);margin:auto;padding:4rem 0 5rem}
+h1{font-size:clamp(2rem,6vw,2.9rem);line-height:1.12;margin:0 0 1rem;font-weight:600;text-wrap:balance;color:var(--white)}
+h2{font-size:1.42rem;line-height:1.3;margin:3.4rem 0 .7rem;font-weight:600;color:var(--white)}
+p{margin:0 0 1.05rem}
+a{color:var(--warm);text-underline-offset:.2em;text-decoration-thickness:1px}
+.by{color:var(--soft);font-size:1rem;margin-bottom:2.2rem}
+.lead{font-size:1.16rem}
+figure{margin:2rem 0 2.2rem;padding:1.3rem 1.3rem 1.1rem;background:var(--surface);border-radius:6px}
+figcaption,.small{font-size:.9rem;line-height:1.5;color:var(--soft)}
+figcaption{margin-top:.9rem}
+button,input,.ui{font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{color:var(--text);background:var(--raised);border:1px solid var(--rose);border-radius:5px;padding:.5rem .9rem;cursor:pointer;min-height:2.6rem}
+button[aria-pressed=true]{background:var(--amber);color:var(--night);border-color:var(--amber)}
+:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.strip{display:grid;grid-template-columns:5.6rem 1fr 5.4rem;gap:.7rem;align-items:center;margin:.38rem 0}
+.strip span:last-child{text-align:right}
+.bar{display:flex;height:1.15rem}
+.bar i{height:100%;transition:width .45s,background .45s}
+.old{background:var(--rose);opacity:.55}.new{background:var(--amber)}
+.key{display:flex;gap:1.3rem;flex-wrap:wrap;margin:.9rem 0 0;color:var(--soft)}
+.key b{display:inline-block;width:.8rem;height:.8rem;margin-right:.45rem;vertical-align:-.08rem}
+.say{font-size:1.06rem;color:var(--white);margin:1rem 0 0;min-height:3.4rem}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--soft);font:13px system-ui,-apple-system,"Segoe UI",sans-serif}
+svg .v{fill:var(--text)}
+.formula{margin:1.5rem 0;padding:1rem 0;overflow-x:auto;text-align:center;color:var(--white);font-size:1.08rem}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:.6rem}
+.frac span{padding:.15rem .5rem}.frac span:first-child{border-bottom:1px solid var(--soft)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem 1.6rem;margin-bottom:1.2rem}
+label{display:block}
+label output{float:right;color:var(--white)}
+input[type=range]{width:100%;accent-color:var(--amber);height:1.8rem}
+.prices{display:grid;grid-template-columns:1fr repeat(3,minmax(3.6rem,5.2rem));gap:.45rem .6rem;align-items:center;margin-bottom:1.1rem}
+.prices input{width:100%;min-height:2.4rem;padding:.3rem .45rem;color:var(--text);background:var(--night);border:1px solid var(--rule);border-radius:4px;text-align:right}
+.prices .h{text-align:right;color:var(--soft)}
+.tablewrap{overflow-x:auto;margin:1.6rem 0}
+table{border-collapse:collapse;width:100%;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{padding:.5rem .6rem;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-weight:500;color:var(--soft);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.refs{padding-left:1.2rem}.refs li{margin-bottom:.5rem}
+@media(max-width:34rem){body{font-size:17px}figure{margin-inline:-.6rem;padding:1rem}.strip{grid-template-columns:4.6rem 1fr 4.5rem;gap:.5rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}:root{color-scheme:light;--night:#fff;--surface:#fff;--raised:#fff;--rule:#bbb;--text:#111;--soft:#444;--amber:#c4702c;--warm:#111;--white:#111;--rose:#a58791}
+@page{size:letter;margin:.7in .9in}body{font-size:10pt;line-height:1.38}main{width:auto;padding:0}h1{font-size:21pt}h2{font-size:12.5pt;margin:1rem 0 .3rem;break-after:avoid}p{margin-bottom:.6rem}figure{padding:.3rem 0;margin:.8rem 0;break-inside:avoid}.row,.controls,.screen{display:none!important}.prices{display:none}figure svg{max-width:29rem;margin:auto}.say{min-height:0;margin:.5rem 0 0;font-size:10.6pt}.lead{font-size:11.4pt}.by{margin-bottom:1rem}table,.formula{break-inside:avoid}.tablewrap{margin:.8rem 0}}
+</style>
+</head>
+<body>
+<main>
+<h1>The price of switching AI models mid-task</h1>
+<p class="by">Kazi Rafsan Mahboob<br>I study economics and mathematics at Dartmouth College. Working paper, December 2026. Not peer reviewed.</p>
+
+<p class="lead">AI models are sold from a price list, and it is tempting to read down the list and pick the cheapest. The list leaves something out. When an AI agent changes models halfway through a task, the new model has to read the whole conversation from the beginning, usually at full price.</p>
+<p>I measured this in public records from a working AI service. One to five minutes after a switch, a typical request carried about 38,500 tokens that had to be read fresh. When the agent kept its model, the figure was about 410. From there I derive how long a task must still run before a cheaper model pays for the move. In a long conversation the answer turns on the price of <em>cached</em> input, which can rank two models differently from the input price at the top of the list.</p>
+
+<h2>Why an agent pays for old text</h2>
+<p>A language model keeps no memory between requests. To continue a conversation, the agent sends all of it again, plus whatever is new. Text is counted in tokens, roughly three-quarters of an English word each, and every token sent is billed.</p>
+<p>Providers soften this with a cache. If a model has just read the same opening text, it can reuse its own work and charge a fraction of the price. That stored work is specific to the model that did it. Move to another model and it is gone.</p>
+
+<figure>
+<div class="row"><button id="stay" aria-pressed="false">Keep the same model</button><button id="switch" aria-pressed="true">Switch at request 4</button></div>
+<div id="strips" class="ui"></div>
+<div class="key ui"><span><b class="old"></b>read from cache, cheap</span><span><b class="new"></b>read fresh, full price</span></div>
+<p class="say" id="demoSay" aria-live="polite"></p>
+<figcaption>Figure 1. An invented conversation that starts at 40,000 tokens and grows by 6,000 with each request.</figcaption>
+</figure>
+
+<h2>What the records show</h2>
+<p>The data come from FreeInference, a service run by a Harvard lab that lets people use many models and publishes anonymous logs. I took pairs of back-to-back requests in the same session and split them in two: pairs where the model changed, and pairs where it stayed. For the second request in each pair, I looked at how much of its input came from cache.</p>
+<p>Caches also expire while a user is away, so I compare switchers with stayers who paused for the same length of time. That separates the cost of switching from the cost of waiting.</p>
+
+<figure>
+<svg viewBox="0 0 640 292" role="img" aria-labelledby="f2t"><title id="f2t">Share of input read from cache. First sample: under 1 minute 98 percent staying, 10 switching; 1 to 5 minutes 94 and 8; over 5 minutes 67 and 27. Second sample: under 1 minute 99 and 71; 1 to 5 minutes 96 and 38; 5 to 60 minutes 80 and 27; over 1 hour 26 and 6.</title><g id="bars"></g></svg>
+<div class="key ui"><span><b style="background:var(--rose)"></b>kept the same model</span><span><b style="background:var(--amber)"></b>switched</span></div>
+<figcaption>Figure 2. Percent of input read from cache, by the pause since the last request. I fixed the method before looking at the first sample (six weeks, 2,995 sessions), then ran it unchanged on nine other weeks (10,961 sessions). Each switching bar rests on 20 to 99 sessions.</figcaption>
+</figure>
+
+<p>Switching costs cached input at every pause, in both samples. The loss is largest when the conversation is warm. After an hour most of the cache has expired for everyone, and there is little left to lose.</p>
+<p>A study of GitHub Copilot, using billions of requests, reports the same effect: 6% of input cached on the first request after a switch [1]. My comparison adds the matched pause, so the loss can be read as the price of moving at a given moment.</p>
+<p>One bar stands apart. Within a minute of a switch, the second sample still read 71% from cache. The service sometimes answers a request for one model with another, so two names can lead to the same model and keep its cache. I think that explains part of it, and I am looking for records that would show it. If I am right, the true loss is closer to the first sample.</p>
+
+<h2>When a cheaper model pays</h2>
+<p>Economists call this a switching cost: a one-time charge for changing suppliers, like the fee for breaking a lease. It is worth paying if you will stay long enough to earn it back. Here both sides can be written down.</p>
+<p>Moving costs you the lost cache, repurchased at the new model’s full price. Each later request then saves the difference between the two models. Divide one by the other and you get the number of requests needed to break even:</p>
+<div class="formula" role="math" aria-label="n star equals C times s minus k times the new input price minus the new cached price, divided by the saving per later request"><em>n</em>* ≈<span class="frac"><span><em>C</em> (<em>s</em> − <em>k</em>) (new input price − new cached price)</span><span>saving on each later request</span></span></div>
+<p><em>C</em> is the length of the conversation in tokens, <em>s</em> the share cached if you stay, and <em>k</em> the share still cached just after you move. In my data <em>s</em> is about 0.99 for short pauses. The calculator below does the full sum, including the conversation getting longer.</p>
+
+<figure id="calc" class="ui">
+<div class="prices"><span>Dollars per million tokens</span><span class="h">input</span><span class="h">cached</span><span class="h">output</span>
+<label for="p0">Model you are on</label><input id="p0" type="number" min="0" step="0.05" value="3" aria-label="current model, input price"><input id="p1" type="number" min="0" step="0.01" value="0.30" aria-label="current model, cached price"><input id="p2" type="number" min="0" step="0.5" value="15" aria-label="current model, output price">
+<label for="q0">Model you might move to</label><input id="q0" type="number" min="0" step="0.05" value="2.5" aria-label="new model, input price"><input id="q1" type="number" min="0" step="0.01" value="0.25" aria-label="new model, cached price"><input id="q2" type="number" min="0" step="0.5" value="12.5" aria-label="new model, output price"></div>
+<div class="controls">
+<label>Conversation so far <output id="oC"></output><input id="C" type="range" min="5000" max="300000" step="5000" value="80000"></label>
+<label>Requests still to come <output id="oN"></output><input id="N" type="range" min="1" max="60" value="12"></label>
+<label>Still cached after the switch <output id="oK"></output><input id="K" type="range" min="0" max="99" value="10"></label></div>
+<svg viewBox="0 0 640 250" role="img" aria-label="Total cost of staying and of switching as requests go by"><g id="lines"></g></svg>
+<p class="say" id="calcSay" aria-live="polite"></p>
+<figcaption>Figure 3. Total cost from now on. It opens with invented prices: $3, $0.30 and $15 per million tokens for input, cached input and output now, against $2.50, $0.25 and $12.50 for the new model, with 10% still cached after the switch. Each request adds 1,500 tokens of input and 500 of output. Quality, speed and failed attempts are left out.</figcaption>
+</figure>
+
+<p>With those opening prices, a model that is 17% cheaper across the board needs 22 more requests to repay an 80,000-token conversation. One that is two-thirds cheaper needs three. Small discounts are easy to overrate in the middle of a job.</p>
+
+<h2>Compare cached prices, not input prices</h2>
+<p>Look at the formula as the conversation gets long. Both the loss and the saving grow with its length, so the length cancels. What remains in the denominator is mostly the gap between the two <em>cached</em> prices, because nearly everything an agent sends after the first request is text the model has already read.</p>
+<p>So a lower input price is no guarantee. Take an agent paying $2.00 for input, $0.10 for cached input and $10 for output, 80,000 tokens into a task, and offer it three alternatives:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Offer</th><th>Input</th><th>Cached</th><th>Output</th><th>Pays off after</th></tr></thead>
+<tbody><tr><td>Half price on everything</td><td>$1.00</td><td>$0.05</td><td>$5</td><td>8 requests</td></tr>
+<tr><td>Same input, cached at half price</td><td>$2.00</td><td>$0.05</td><td>$10</td><td>27 requests</td></tr>
+<tr><td>Lower input, dearer cache</td><td>$1.68</td><td>$0.31</td><td>$10</td><td>never</td></tr></tbody></table></div>
+<p>The third offer has the second-lowest input price and loses money on every request that follows. The prices are invented, but the pattern is on the market: across five providers’ price pages on December 30, 2026, cached input cost between 2% and 19% of the full price [2, 3]. Two models with similar input prices can be far apart where it counts.</p>
+
+<h2>Why an economist should care</h2>
+<p>Switching costs change how firms compete. In the standard account, sellers fight hard for new customers and have more room to charge the ones they already have [4]. A warm cache is a small, short-lived version of that. A few minutes into a task the current model has an advantage no rival can match on price alone. An hour later it has nearly vanished.</p>
+<p>That gives a prediction I want to test next. If people respond to this cost, they should switch less when the conversation is long and warm, and more once the cache has gone cold. If they do not, they are paying for something they may not know is there.</p>
+
+<h2>How far to trust this</h2>
+<p>These are observed requests, so people who switched may have been starting something new, which would lower their cached share anyway. Switches are rare, and all of mine come from one service. The break-even results are arithmetic: they hold for whatever prices and cached share you put in. I would trust the direction, the timing pattern and the rule. I would not quote my exact percentages for another service.</p>
+
+<h2>Check it yourself</h2>
+<p>The code, tests and estimates are at <a href="https://github.com/kazirafsanmahboob29-create/tokenplan-public">github.com/kazirafsanmahboob29-create/tokenplan-public</a>. The logs are public under a CC BY 4.0 license [5]. The 38,500 and 410 token figures are medians from a check I ran after the main test, on switches between clearly different models. I used AI tools to write and check code, find papers and draft text. The questions and any mistakes are mine.</p>
+
+<h2>References</h2>
+<ol class="refs small">
+<li>B. Liu et al. (2026). Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale. <a href="https://arxiv.org/abs/2608.00101">arXiv:2608.00101</a>.</li>
+<li>DeepSeek, <a href="https://api-docs.deepseek.com/quick_start/pricing/">API pricing</a>, read December 30, 2026.</li>
+<li>Amazon Web Services, <a href="https://aws.amazon.com/bedrock/pricing/">Bedrock pricing</a>, read December 30, 2026.</li>
+<li>P. Klemperer (1987). Markets with Consumer Switching Costs. <em>Quarterly Journal of Economics</em> 102(2), 375–394.</li>
+<li>Harvard MaDSys. <a href="https://huggingface.co/datasets/harvardMadsys/freeinference_agentic_trace">FreeInference agentic trace</a>.</li>
+</ol>
+</main>
+<script>
+const $=id=>document.getElementById(id),money=x=>x<.1?"$"+x.toFixed(3):"$"+x.toFixed(2);
+// Figure 1
+function demo(sw){const at=4;let h="",fresh=0;for(let j=1;j<=6;j++){const total=40+6*(j-1),old=j===1||(sw&&j===at)?0:total-6,n=total-old;fresh+=n;
+h+=`<div class="strip"><span>Request ${j}</span><div class="bar" style="width:${total/70*100}%"><i class="old" style="width:${old/total*100}%"></i><i class="new" style="width:${n/total*100}%"></i></div><span>${n},000</span></div>`}
+$("strips").innerHTML=h;$("stay").setAttribute("aria-pressed",!sw);$("switch").setAttribute("aria-pressed",sw);
+$("demoSay").textContent=sw?`Request 4 goes to a new model, which reads all 58,000 tokens fresh. Over six requests, ${fresh},000 tokens are read at full price.`:`After the first request only the new text is read fresh. Over six requests, ${fresh},000 tokens are read at full price.`}
+$("stay").onclick=()=>demo(false);$("switch").onclick=()=>demo(true);demo(true);
+// Figure 2
+(function(){const S=[["First sample",[["under 1 min",98,10],["1 to 5 min",94,8],["over 5 min",67,27]]],["Second sample",[["under 1 min",99,71],["1 to 5 min",96,38],["5 to 60 min",80,27],["over 1 hour",26,6]]]];
+let x=8,o="";const y=v=>232-v*1.88;for(const[name,rows]of S){o+=`<text class="v" x="${x}" y="16">${name}</text>`;for(const[l,a,b]of rows){[[a,"--rose",0],[b,"--amber",33]].forEach(([v,c,d])=>{o+=`<rect x="${x+d}" y="${y(v)}" width="30" height="${232-y(v)}" style="fill:var(${c})"/><text class="v" x="${x+d+15}" y="${y(v)-6}" text-anchor="middle">${v}</text>`});o+=`<text x="${x+31}" y="252" text-anchor="middle">${l}</text>`;x+=88}x+=16}
+o+=`<line x1="0" x2="640" y1="232" y2="232" style="stroke:var(--rule)"/><text x="8" y="278">Pause since the last request</text>`;$("bars").innerHTML=o})();
+// Figure 3: the same sum as code/switch_or_stay.py
+const KEEP=.99,NEW=1500,OUT=500;
+function costs(C,p,n,k){const o=[];let t=0;for(let j=0;j<n;j++){const b=C+j*(NEW+OUT),c=b*(j?KEEP:k);t+=(c*p[1]+(b-c+NEW)*p[0]+OUT*p[2])/1e6;o.push(t)}return o}
+function breakEven(C,p,q,k){const a=costs(C,p,1000,KEEP),b=costs(C,q,1000,k);const i=a.findIndex((v,j)=>b[j]-v<=1e-12);return i<0?null:i+1}
+function calc(){const v=id=>Math.max(0,+$(id).value||0),p=[v("p0"),v("p1"),v("p2")],q=[v("q0"),v("q1"),v("q2")],C=v("C"),N=v("N"),k=v("K")/100;
+$("oC").textContent=C.toLocaleString("en-US")+" tokens";$("oN").textContent=N;$("oK").textContent=v("K")+"%";
+const n=breakEven(C,p,q,k),M=Math.max(N,Math.min(60,n?Math.ceil(n*1.25):N),6),a=costs(C,p,M,KEEP),b=costs(C,q,M,k),top=Math.max(a[M-1],b[M-1])||1;
+const X=j=>46+(j-1)/(M-1)*470,Y=c=>214-c/top*184,path=s=>s.map((c,j)=>(j?"L":"M")+X(j+1).toFixed(1)+" "+Y(c).toFixed(1)).join("");
+let ya=Y(a[M-1])+4,yb=Y(b[M-1])+4;if(Math.abs(ya-yb)<17){const m=(ya+yb)/2,up=ya<=yb;ya=m+(up?-9:9);yb=m+(up?9:-9)}
+let o=`<line x1="46" x2="516" y1="214" y2="214" style="stroke:var(--rule)"/><text x="38" y="218" text-anchor="end">$0</text><text x="38" y="34" text-anchor="end">${money(top)}</text><text x="46" y="236">1</text><text x="516" y="236" text-anchor="end">${M} requests from now</text>`;
+o+=`<line x1="${X(N)}" x2="${X(N)}" y1="24" y2="214" style="stroke:var(--soft);stroke-dasharray:3 4"/><text x="${Math.min(X(N),470)}" y="16" text-anchor="middle">task ends</text>`;
+o+=`<path d="${path(a)}" style="fill:none;stroke:var(--rose);stroke-width:3"/><path d="${path(b)}" style="fill:none;stroke:var(--amber);stroke-width:3"/>`;
+if(n&&n<=M)o+=`<circle cx="${X(n)}" cy="${Y(b[n-1])}" r="6" style="fill:var(--white);stroke:var(--night);stroke-width:2"/>`;
+o+=`<text class="v" x="526" y="${ya}">stay ${money(a[M-1])}</text><text class="v" x="526" y="${yb}">switch ${money(b[M-1])}</text>`;$("lines").innerHTML=o;
+const d=b[N-1]-a[N-1];$("calcSay").textContent=(d>0?`Stay. With ${N} request${N>1?"s":""} to go, moving costs ${money(d)} more. `:`Switch. With ${N} request${N>1?"s":""} to go, moving saves ${money(-d)}. `)+(n===null?"It would never pay for itself.":n===1?"It is cheaper from the first request.":`It pays for itself after ${n} requests.`)}
+["p0","p1","p2","q0","q1","q2","C","N","K"].forEach(i=>$(i).addEventListener("input",calc));calc();
+</script>
+</body>
+</html>

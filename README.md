@@ -23,7 +23,7 @@ AI services store ("cache") the text a model has already read, so it can be reus
 - Switches are rare: each group rests on 20 to 99 sessions with a change. The first row above rests on 22 and the second on 79.
 - It is an association in one gateway's traffic, not the causal cost of a switch.
 
-A two-page summary is in [docs/cache_switching_note.pdf](docs/cache_switching_note.pdf), definitions are in [METHODS.md](METHODS.md), and the estimates are in [results/cache_switching.csv](results/cache_switching.csv).
+**Read the paper:** [interactive version](https://kazirafsanmahboob29-create.github.io/tokenplan-public/) or [PDF](docs/switching_paper.pdf). Definitions are in [METHODS.md](METHODS.md), and the estimates are in [results/cache_switching.csv](results/cache_switching.csv).
 
 To reproduce it, download the FreeInference release (see Data) and run `python code/cache_switching.py /path/to/release`. Every estimate and verdict matches the original analysis. The 95% intervals differ slightly, because the original order of random draws could not be repeated.
 
