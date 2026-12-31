@@ -15,11 +15,12 @@ AI services store ("cache") the text a model has already read, so it can be reus
 | First sample | 98% | 10% |
 | Nine other weeks, tested after the rule was fixed | 99% | 71% |
 
+- **Earlier work:** Liu et al. (arXiv:2608.00101) measured this loss first and at far larger scale. On GitHub Copilot, only 6% of input is cached on the first request after a switch. My study adds a comparison with staying after the same length of pause, on another service, repeated on data set aside in advance.
 - The gap appears at every time interval tested, in both samples.
-- Its direction is expected, because a cache normally works only for the model that built it. The contribution is its size in real use, and that it repeats.
-- **Open puzzle:** in the repeat, 71% of input was still cached within a minute of a switch. In exploratory checks, going back to a model used earlier explains part of it (79% cached on returns, 57% on first visits). Text shared between sessions, similar model names and a few large sessions do not explain the rest. Nor are the switches just changes of name: none of the 52 pairs of model names was documented as one model under two names (two pairs could not be resolved), and with clearly different models only, the figure is 73%. The records do not show which model actually answered.
+- Its direction is expected, because a cache normally works only for the model that built it. The contribution is the comparison at equal pauses, and that the gap repeats.
+- **Open puzzle:** in the repeat, 71% of input was still cached within a minute of a switch. In exploratory checks, going back to a model used earlier explains part of it (79% cached on returns, 57% on first visits). Text shared between sessions, similar model names and a few large sessions do not explain the rest. Nor do makers' own documents show any of the 52 pairs of model names to be one model under two names. But the service itself answers some model names with a different model, so some changes of name may not have been changes of model. If so, the true loss is larger than the second row suggests.
 - **In tokens:** in the repeat, the typical request one to five minutes after a switch to a different model carried about 38,500 uncached tokens, against about 410 when the model stayed the same. This check is also exploratory.
-- Switches are rare: each group rests on 20 to 99 sessions with a change. The first row above rests on 22 and the second on 79, so the second is the safer figure.
+- Switches are rare: each group rests on 20 to 99 sessions with a change. The first row above rests on 22 and the second on 79.
 - It is an association in one gateway's traffic, not the causal cost of a switch.
 
 A two-page summary is in [docs/cache_switching_note.pdf](docs/cache_switching_note.pdf), definitions are in [METHODS.md](METHODS.md), and the estimates are in [results/cache_switching.csv](results/cache_switching.csv).
