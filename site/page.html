@@ -11,6 +11,7 @@
 <main>
   <h1>The price of switching AI models mid-task</h1>
   <p class="byline">Kazi Rafsan Mahboob, Math &amp; Econ @ Dartmouth College<br>Working paper, December 2026. Not peer reviewed.</p>
+  <p class="screen"><a href="switching_paper.pdf">Read the full paper (PDF)</a>, with equations and tables</p>
 
   <section class="abstract">
     <h2>Abstract</h2>
@@ -104,7 +105,7 @@
     <p>The move means that 71,200 tokens lose their discount. Terra charges $1.00 per million tokens to read them fresh and $0.05 to reuse them, so the cost of moving is about 6.8 cents. Each request would otherwise cost about 0.9 cents less on Terra, and the saving grows slightly with the conversation. The move pays for itself after 8 requests, or 9 if nothing is still cached. A task with fewer requests left should stay where it is.</p>
 
     <h3 id="prices">4.5 Cached-input prices and total cost</h3>
-    <p>In a long conversation, most of what an agent sends is text the model has already read. The price of <a class="term" href="#g-cachedinput">cached input</a> therefore applies to most of each request, even though it is not the price a buyer sees first.</p>
+    <p>In a long conversation, most of what an agent sends is text the model has already read. The price of <a class="term" href="#g-cachedinput">cached input</a> therefore applies to most of each request, even though it is easy to overlook on a price list.</p>
     <div class="comparison">
       <div>
         <p>GPT-6.2 Sol and GLM 5.3, as sold on Amazon Bedrock, show the difference this makes. GLM costs less for input and less for output, so it appears to be the better offer. Its cached input, however, costs more than three times as much. When I first compared the two, I was looking at the wrong line of the price list.</p>

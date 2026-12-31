@@ -200,8 +200,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --paper:#170e13; --raised:#2a1a23; --ink:#f3e6da; --rule:#6b4a5e;
   --cached:#a77a88; --fresh:#e8a36b;
   --cell:7px; --gap:2px;
-  --title:clamp(2.3rem,5vw,3.4rem);
-  --heading:clamp(1.45rem,2.6vw,1.75rem);
+  --title:clamp(2rem,4.4vw,2.9rem);
+  --heading:clamp(1.35rem,2.3vw,1.55rem);
   --body:1.2rem;
 }
 * {box-sizing:border-box}
@@ -210,10 +210,10 @@ body {margin:0;color:var(--ink);background:var(--paper);font:400 var(--body)/1.5
 main {max-width:44rem;width:calc(100% - 3rem);margin:4.4rem auto}
 p,figure,h1,h2,h3,ol,dl,dd {margin:0}
 p,li,dd {text-wrap:pretty}
-h1,h2,h3 {font-weight:540;line-height:1.14;letter-spacing:-.018em;text-wrap:balance}
+h1,h2,h3 {font-family:Inter,system-ui,sans-serif;font-weight:650;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
 h1 {font-size:var(--title);line-height:1.08}
 h2 {font-size:var(--heading);margin-bottom:.8rem}
-h3 {font-size:1.12em;margin:2rem 0 .6rem;font-weight:600;letter-spacing:0}
+h3 {font-size:1.02em;margin:2.1rem 0 .6rem;letter-spacing:0;color:var(--fresh)}
 h2+h3 {margin-top:0}
 h2.after {margin-top:2rem}
 strong {font-weight:600}
@@ -278,7 +278,7 @@ input,select {width:100%;margin:.4em 0 0;display:block}
 input {padding:0;border:none}
 #outcome th:nth-child(2),#outcome td:nth-child(2) {width:42%;text-align:center}
 #advice {margin-top:.9em}
-dt {margin-top:1em;font-weight:600}
+dt {margin-top:1em;font:600 1rem/1.4 Inter,system-ui,sans-serif}
 dt:first-child {margin-top:0}
 dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--raised)}
 .print-example {display:none}
@@ -309,7 +309,7 @@ dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--ra
   .term {text-decoration:none}
   h2,h3 {break-after:avoid}
   h2 {margin-bottom:5pt}
-  h3 {margin:11pt 0 3pt}
+  h3 {margin:11pt 0 3pt;color:var(--ink)}
   .four {--cell:2.6pt}
   .fade {max-width:32rem}
   figure,table,.comparison,li,dt {break-inside:avoid}
@@ -334,6 +334,7 @@ dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--ra
 <main>
   <h1>The price of switching AI models mid-task</h1>
   <p class="byline">Kazi Rafsan Mahboob, Math &amp; Econ @ Dartmouth College<br>Working paper, December 2026. Not peer reviewed.</p>
+  <p class="screen"><a href="switching_paper.pdf">Read the full paper (PDF)</a>, with equations and tables</p>
 
   <section class="abstract">
     <h2>Abstract</h2>
@@ -435,7 +436,7 @@ dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--ra
     <p>The move means that 71,200 tokens lose their discount. Terra charges $1.00 per million tokens to read them fresh and $0.05 to reuse them, so the cost of moving is about 6.8 cents. Each request would otherwise cost about 0.9 cents less on Terra, and the saving grows slightly with the conversation. The move pays for itself after 8 requests, or 9 if nothing is still cached. A task with fewer requests left should stay where it is.</p>
 
     <h3 id="prices">4.5 Cached-input prices and total cost</h3>
-    <p>In a long conversation, most of what an agent sends is text the model has already read. The price of <a class="term" href="#g-cachedinput">cached input</a> therefore applies to most of each request, even though it is not the price a buyer sees first.</p>
+    <p>In a long conversation, most of what an agent sends is text the model has already read. The price of <a class="term" href="#g-cachedinput">cached input</a> therefore applies to most of each request, even though it is easy to overlook on a price list.</p>
     <div class="comparison">
       <div>
         <p>GPT-6.2 Sol and GLM 5.3, as sold on Amazon Bedrock, show the difference this makes. GLM costs less for input and less for output, so it appears to be the better offer. Its cached input, however, costs more than three times as much. When I first compared the two, I was looking at the wrong line of the price list.</p>
