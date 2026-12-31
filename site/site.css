@@ -11,11 +11,23 @@
 html {scroll-padding-top:1.5rem}
 body {margin:0;color:var(--ink);background:var(--paper);font:400 var(--body)/1.56 Newsreader,Georgia,serif;font-synthesis:none}
 main {max-width:44rem;width:calc(100% - 3rem);margin:4.4rem auto}
-p,figure,h1,h2,ol,dl,dd {margin:0}
+p,figure,h1,h2,h3,ol,dl,dd {margin:0}
 p,li,dd {text-wrap:pretty}
-h1,h2 {font-weight:540;line-height:1.14;letter-spacing:-.018em;text-wrap:balance}
+h1,h2,h3 {font-weight:540;line-height:1.14;letter-spacing:-.018em;text-wrap:balance}
 h1 {font-size:var(--title);line-height:1.08}
 h2 {font-size:var(--heading);margin-bottom:.8rem}
+h3 {font-size:1.12em;margin:2rem 0 .6rem;font-weight:600;letter-spacing:0}
+h2+h3 {margin-top:0}
+h2.after {margin-top:2rem}
+strong {font-weight:600}
+figure .note {margin-top:.8em;font-size:.88em}
+.four th:first-child {width:19%}
+.four th:last-child,.four td:last-child {width:17%}
+.four {--cell:5px}
+.fade {display:block;width:100%;height:auto;margin-top:.8em}
+.fade rect {fill:var(--cached)}
+.fade line {stroke:var(--rule)}
+.fade text {fill:var(--ink);font:15px Inter,system-ui,sans-serif;text-anchor:middle}
 .byline {margin:1.1rem 0 0}
 p+p,figure+p,.comparison+p,li+li,ol+p,p+ol {margin-top:.95em}
 section,footer {margin-top:3rem}
@@ -88,6 +100,7 @@ dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--ra
   section,footer {margin-top:2.4rem}
   table,.routes,.controls,.key {font-size:.94rem}
   .routes div>span:nth-child(2) {letter-spacing:-.05em}
+  .four {--cell:3px}
 }
 @media print {
   @page {size:letter;margin:.8in .95in}
@@ -97,7 +110,11 @@ dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--ra
   main {max-width:none;width:auto;margin:0}
   .screen,.tip {display:none!important}
   .term {text-decoration:none}
-  h2 {break-after:avoid;margin-bottom:5pt}
+  h2,h3 {break-after:avoid}
+  h2 {margin-bottom:5pt}
+  h3 {margin:11pt 0 3pt}
+  .four {--cell:2.6pt}
+  .fade {max-width:32rem}
   figure,table,.comparison,li,dt {break-inside:avoid}
   dt {break-after:avoid}
   p {orphans:3;widows:3}
