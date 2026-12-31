@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A working paper on what it costs an AI agent to change models in the middle of a task, what causes that cost, and when a cheaper model is worth moving to.">
+  <title>The price of switching AI models mid-task · Kazi Rafsan Mahboob</title>
+  <style><!-- css --></style>
+</head>
+<body>
+<main>
+  <h1>The price of switching AI models mid-task</h1>
+  <p class="byline">Kazi Rafsan Mahboob, Math &amp; Econ @ Dartmouth College<br>Working paper, December 2026. Not peer reviewed.</p>
+
+  <section class="abstract">
+    <h2>Abstract</h2>
+    <p>Companies that use several AI models can lower their bills by sending each task to the cheapest suitable one. This paper studies a cost that such a strategy can overlook. When an AI <a class="term" href="#g-agent">agent</a> changes models partway through a task, the new model usually has to read the whole conversation again at full price. In usage records from one service, agents that changed models drew far less of their input from <a class="term" href="#g-cache">cache</a> than agents that paused equally long and stayed. In an experiment I ran on the same service, a true change of model lost all of the cached text. I use these results and current list prices to show when a switch pays for itself, and why the price of cached input can matter more than the price a buyer sees first.</p>
+    <p class="screen hint">Underlined terms have definitions. Hover over one, or tap it on a phone. The full list is in the <a href="#glossary">glossary</a>.</p>
+  </section>
+
+  <section>
+    <h2>1. The question</h2>
+    <p>This project began with a practical aim. I wanted to know whether an algorithm could reduce the cost of large AI workflows, especially for companies in the developing world, by deciding which model should handle each step.</p>
+    <p>The tools for this already exist. A <a class="term" href="#g-router">router</a> gives one account access to models from many companies. An easy step can go to a cheap model, a hard one to a stronger model, and a failed request to a third. The simplest rule would be to choose the lowest price at every step.</p>
+    <p>That rule treats each step as a separate purchase, but the steps of a task are linked by the conversation they share. Moving to a new model therefore has a price of its own. I set out to measure it, to find out what causes it, and to work out what it means for choosing a model.</p>
+  </section>
+
+  <section>
+    <h2>2. Why a conversation is cheaper to continue than to move</h2>
+    <p>AI models charge by the <a class="term" href="#g-token">token</a>, a short piece of text. They also keep no memory between requests. To continue a conversation, an agent must send all of it again each time, together with the new message. A long task can therefore send the same early text dozens of times.</p>
+    <p>A cache reduces this expense. The service saves the work a model has done on text it has already read, and charges a lower price to reuse it. A familiar comparison is the cook at a campus grill who knows a regular’s order. Asking for “the usual” is enough. At a different station, the same customer has to explain everything from the beginning.</p>
+    <p>The comparison holds in two ways that matter here. The saved work normally belongs to the model that produced it, so another model cannot use it. It also expires if the conversation is left alone for too long.</p>
+    <figure id="demo" class="screen">
+      <div class="demo-row">
+        <!-- blocks 99 -->
+        <button type="button" aria-controls="action">Switch models</button>
+      </div>
+      <figcaption id="action" role="status">Each block is 1% of the conversation. Only the new message needs a fresh read.</figcaption>
+    </figure>
+    <p>Economists call an expense of this kind a <a class="term" href="#g-switching">switching cost</a>: a one-time cost of changing suppliers that a better price has to overcome. Most switching costs, such as the trouble of moving a bank account, are hard to observe. This one can be counted, because it is a number of tokens multiplied by a price.</p>
+  </section>
+
+  <section id="records">
+    <h2>3. What usage records show</h2>
+    <p>The loss itself is known. Liu and colleagues studied GitHub Copilot at a very large scale and found that only 6% of input came from cache on the first request after a switch [1]. A cache also fades while a user is away, however, so part of any loss may come from waiting. I wanted to separate the two.</p>
+    <p>I used public records from FreeInference, a service run by the Harvard MaDSys lab [2]. I paired each request with the next one in the same <a class="term" href="#g-session">session</a> and kept pairs in which the input had not become shorter, a sign that the same task was continuing. I then compared pairs in which the model name changed with pairs in which it did not, after pauses of similar length.</p>
+    <figure>
+      <figcaption>Figure 1. Share of the next request’s input read from cache</figcaption>
+      <div class="key"><span>Cached</span><span>Read fresh</span></div>
+      <table class="samples" aria-label="Input read from cache by pause and sample">
+        <thead><tr><th scope="col">Pause</th><th scope="col">Stayed</th><th scope="col">Switched</th></tr></thead>
+        <!-- records -->
+      </table>
+    </figure>
+    <p>In every group, agents that switched read less from cache than agents that stayed. The difference is largest in an active conversation. After an hour, even those who stayed had only 26% of their input cached, so there was little left to lose. In tokens, a typical request made one to five minutes after a switch contained about 38,500 tokens to read fresh, against about 410 for those who stayed. (These two figures are <a class="term" href="#g-median">medians</a> from a follow-up check on the second sample.)</p>
+    <p>I fixed the method before examining the first sample and applied it unchanged to the second, which I had set aside in advance. The direction was the same both times. The size was not. Within a minute of a switch, the cached share was 10% in the first sample and 71% in the second.</p>
+    <p>That second figure is difficult to explain. If a cache belongs to one model, a new model should find almost nothing to reuse. Switches are also uncommon, and each group contains only 20 to 99 sessions with one, so the records alone could not settle the matter.</p>
+  </section>
+
+  <section id="experiment">
+    <h2>4. Testing the cause</h2>
+    <p>One possibility was that some of these switches were not real. The service’s public guide states that it can answer requests for one model name with a different model [3]. Two names may then lead to the same model, and the cache would survive the change of name. Another possibility was that some agents had returned to a model they had used moments before.</p>
+    <p>Records of other people’s activity cannot test this, because the reason for each switch is unknown. I therefore ran a <a class="term" href="#g-experiment">controlled experiment</a> on the same service and decided when each switch would happen. Every conversation began with new, randomly generated text, so nobody could have cached it earlier. The 57 conversations ran in random order, with about four seconds between requests.</p>
+    <figure>
+      <figcaption>Figure 2. Median share of input read from cache on the last request</figcaption>
+      <div class="routes"><!-- trials --></div>
+      <p>A and B are different models. A′ is a second name for model A.</p>
+    </figure>
+    <p>The result is clear. When the model stayed the same, 99% of the input came from cache. When the model truly changed, nothing did, in all 18 conversations. When only the name changed, the cache survived in 11 of 12 conversations. I do not know what caused the one exception. When a conversation left a model and came straight back, 99% of the input was still cached.</p>
+    <p>On this service, then, changing the model causes the loss, and changing the name does not.</p>
+    <p>How much of the 71% does this explain? Quick returns account for part of it. In the second sample, 79% of input was cached when an agent went back to a model it had used earlier in the session, against 57% when the model was new to the session. That second figure is still far above the zero I measured. Second names could account for some of it, but the second name I tested does not appear among the switches in those records, and the records do not show which model answered. That part of the puzzle remains open.</p>
+    <p>The experiment also carries a caution for other researchers. The service’s replies gave the name I requested, even when its guide says another model answers to it. A study that counts every change of name as a change of model may understate what a real switch costs.</p>
+  </section>
+
+  <section id="payback">
+    <h2>5. When a switch pays for itself</h2>
+    <p>A switching cost is worth paying if the savings that follow are large enough. The question is how many more requests a task needs before a cheaper model recovers the cost of moving to it, which I call the <a class="term" href="#g-breakeven">break-even point</a>.</p>
+    <p>Consider an agent that is 80,000 tokens into a task on GPT-6.2 Sol and could move to GPT-6.1 Terra, which charges half as much for every type of token. If the agent stays, 99% of the conversation is cached. Suppose that 10% is still cached after the move, as in the first sample.</p>
+    <p>The move means that 71,200 tokens lose their discount. Terra charges $1.00 per million tokens to read them fresh and $0.05 to reuse them, so the cost of moving is about 6.8 cents. The next request would otherwise cost about 0.9 cents less on Terra, and the saving grows slightly as the conversation does. The move pays for itself after 8 requests. A task with fewer than 8 requests left should stay where it is.</p>
+  </section>
+
+  <section id="prices">
+    <h2>6. The price that matters</h2>
+    <p>The same arithmetic leads to a more general point. In a long conversation, most of what an agent sends is text the model has already read. The price of <a class="term" href="#g-cachedinput">cached input</a> therefore applies to most of each request, even though it is not the price a buyer sees first.</p>
+    <div class="comparison">
+      <div>
+        <p>GPT-6.2 Sol and GLM 5.3, as sold on Amazon Bedrock, show the difference this makes. GLM costs less for input and less for output, so it appears to be the better offer. Its cached input, however, costs more than three times as much.</p>
+        <p>Below about 14,000 tokens, GLM is cheaper per request. Above that length, Sol is. At 80,000 tokens, a request on GLM costs 78% more, even when both models have the conversation cached.</p>
+      </div>
+      <figure id="receipt">
+        <table>
+          <caption>Table 1. Dollars per million tokens</caption>
+          <thead><tr><td></td><th scope="col">GPT-6.2 Sol</th><th scope="col">GLM 5.3</th></tr></thead>
+          <tbody><!-- rates --></tbody>
+          <tfoot><tr class="totals"><th scope="row">Next request</th><td>1.75¢</td><td>3.12¢</td></tr></tfoot>
+        </table>
+        <div class="choices screen" role="group" aria-label="Length of the conversation">
+          <button type="button" aria-pressed="false">5,000 tokens</button>
+          <button type="button" aria-pressed="true">80,000 tokens</button>
+        </div>
+        <span class="sr" role="status"></span>
+      </figure>
+    </div>
+    <p>The gap adds up over a whole task. Starting from 5,000 tokens and running for 60 requests, the job costs $0.95 on Sol and $1.57 on GLM. For a company comparing the first two lines of a price list, the cheaper choice would be the wrong one.</p>
+    <p class="screen">The calculator below applies the same method to other cases.</p>
+    <figure id="calculator">
+      <figcaption>Figure 3. Should the agent switch or stay?</figcaption>
+      <div class="controls screen">
+        <label>Move from GPT-6.2 Sol to
+          <select id="move">
+            <option value="glm">GLM 5.3</option>
+            <option value="terra" selected>GPT-6.1 Terra</option>
+            <option value="flash">DeepSeek V4.1 Flash</option>
+          </select>
+        </label>
+        <label>Conversation so far <output for="context" id="length">80,000 tokens</output>
+          <input id="context" type="range" min="5000" max="80000" step="1000" value="80000">
+        </label>
+        <label>Requests left <output for="calls" id="count">8</output>
+          <input id="calls" type="range" min="1" max="60" value="8">
+        </label>
+        <label>Cached after moving <output for="kept" id="share">10%</output>
+          <input id="kept" type="range" min="0" max="99" value="10">
+        </label>
+      </div>
+      <p class="print-example"></p>
+      <div id="outcome" role="status">
+        <table>
+          <thead><tr><th scope="col">Choice</th><th scope="col">Old text on first request</th><th scope="col">Total cost</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Stay</th><td id="stay-stack"><!-- blocks 99 --></td><td id="stay-total"></td></tr>
+            <tr><th scope="row">Switch</th><td id="move-stack"><!-- blocks 10 --></td><td id="move-total"></td></tr>
+          </tbody>
+        </table>
+        <p id="advice"></p>
+      </div>
+    </figure>
+  </section>
+
+  <section>
+    <h2>7. What this means</h2>
+    <p>I began by asking whether an algorithm could lower costs by choosing a model at each step. These results suggest that it can, provided that it treats a task as one linked purchase. In practice, this gives three rules.</p>
+    <ol>
+      <li>Choose the model before a long task begins, and compare cached prices when doing so.</li>
+      <li>Within a task, count the requests that remain. Move only if the savings will cover the cost of moving.</li>
+      <li>To consult another model once, return promptly. In the experiment, coming straight back preserved 99% of the cache.</li>
+    </ol>
+    <p>The results also raise a question for economics. In the standard theory, switching costs give a seller some advantage over customers it already has [4]. Here that advantage is strong during a task and nearly gone an hour later. If users respond to it, they should switch less in a long, active conversation and more after a pause. If they do not respond, they may be paying a cost they have not noticed. Testing which is true is the next step in this project.</p>
+  </section>
+
+  <section>
+    <h2>8. Limits</h2>
+    <p>The comparison in Section 3 shows an <a class="term" href="#g-association">association</a>. Some people may have switched because they were starting something new, which would lower their cached share for another reason. The experiment in Section 4 avoids that problem, but it covers one service, three models and one day, with only seconds between requests.</p>
+    <p>Sections 5 and 6 compare cost alone at list prices. The models differ in quality and speed, and a more expensive model that succeeds the first time may be cheaper in the end. I leave out the fee some providers charge to store text in a cache. Including it moves the point at which Sol becomes cheaper than GLM from about 13,800 tokens to 14,400.</p>
+    <p>Section 6 uses GLM 5.3 as sold on Amazon Bedrock. Its maker, Z.ai, lists lower prices: $1.40 for input, $0.26 for cached input and $4.40 for output. The conclusion is the same, but the difference is smaller. At those prices, Sol becomes cheaper above about 24,000 tokens, and a request at 80,000 tokens costs 48% more on GLM.</p>
+  </section>
+
+  <section id="glossary">
+    <h2>Appendix A. Glossary</h2>
+    <dl>
+      <dt id="g-agent">Agent</dt><dd>A program that uses an AI model to complete a task in many steps, such as writing and testing code, with little human input between them.</dd>
+      <dt id="g-association">Association</dt><dd>Two things that occur together. An association does not show that one causes the other.</dd>
+      <dt id="g-breakeven">Break-even point</dt><dd>The number of further requests after which the savings from a cheaper model equal the cost of moving to it.</dd>
+      <dt id="g-cache">Cache</dt><dd>Saved work from text a model has already read. Reusing it is faster and cheaper than reading the text again. It expires after a period without use.</dd>
+      <dt id="g-cachedinput">Cached input</dt><dd>Input that a model reads from its cache. Providers charge a separate, lower price for it. The rest of the input is read fresh at the full price.</dd>
+      <dt id="g-experiment">Controlled experiment</dt><dd>A test in which the researcher decides what changes and keeps everything else the same, so that a difference in the result can be traced to the change.</dd>
+      <dt id="g-median">Median</dt><dd>The middle value when all values are put in order. A few extreme cases do not affect it much.</dd>
+      <dt id="g-router">Router</dt><dd>A service that gives one account access to models from many companies and passes each request to the model chosen.</dd>
+      <dt id="g-session">Session</dt><dd>A series of requests from one user that belong to the same piece of work.</dd>
+      <dt id="g-switching">Switching cost</dt><dd>A one-time cost of changing from one supplier to another. A rival must be cheap enough to make up for it.</dd>
+      <dt id="g-token">Token</dt><dd>The unit in which AI models read and charge for text. In English, a token is often about three-quarters of a word. Input tokens are what the model reads. Output tokens are what it writes.</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Appendix B. How the costs are calculated</h2>
+    <p>The cost of a request is the sum of three parts: cached tokens at the cached price, all other input tokens at the full input price, and output tokens at the output price. Each request in the examples adds 1,500 new input tokens and 500 output tokens, and both become part of the next request. A model that has already read the conversation reuses 99% of it. The break-even point is the first request at which the total cost of switching is no higher than the total cost of staying.</p>
+    <p>Prices are list prices read on December 31, 2026, from <a href="https://developers.openai.com/api/docs/pricing">OpenAI</a> (Standard, short context), <a href="https://aws.amazon.com/bedrock/pricing/">Amazon Bedrock</a> (GLM 5.3, global, Standard) and <a href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek</a> (peak hours).</p>
+  </section>
+
+  <footer>
+    <h2>References and materials</h2>
+    <ol class="refs">
+      <li>B. Liu et al. (2026). Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale. <a href="https://arxiv.org/abs/2608.00101">arXiv:2608.00101</a>.</li>
+      <li>Harvard MaDSys. <a href="https://huggingface.co/datasets/harvardMadsys/freeinference_agentic_trace">FreeInference agentic trace</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+      <li>FreeInference. <a href="https://doc.freeinference.org/claude-code">Public guide</a>, read December 31, 2026.</li>
+      <li>P. Klemperer (1987). <a href="https://academic.oup.com/qje/article-abstract/102/2/375/1931195">Markets with Consumer Switching Costs</a>. Quarterly Journal of Economics 102(2), 375–394.</li>
+    </ol>
+    <p>The code, tests, experiment data and rules fixed in advance are on <a href="https://github.com/kazirafsanmahboob29-create/tokenplan-public">GitHub</a>. I used AI tools to write and check code, find papers and draft text. The questions and any mistakes are mine.</p>
+  </footer>
+</main>
+<script id="costs"><!-- costs --></script>
+<script><!-- script --></script>
+</body>
+</html>
