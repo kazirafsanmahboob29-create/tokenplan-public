@@ -12,14 +12,14 @@
 \setlength{\bibsep}{4pt}
 \setstretch{1.25}
 \newcommand{\note}[1]{\begin{tablenotes}[flushleft]\footnotesize\item \textit{Notes:} #1\end{tablenotes}}
-\title{\textbf{The Price of Switching AI Models Mid-Task}\thanks{This is an independent research project. I thank the Harvard MaDSys lab for making the usage records public. I used AI tools to write and check code, find papers, and draft text. All questions, interpretations, and errors are my own. Code, results, and an interactive version are at \url{https://github.com/kazirafsanmahboob29-create/tokenplan-public}.}}
+\title{\textbf{The Price of Switching AI Models Mid-Task}\thanks{This is an independent research project. I thank the Harvard MaDSys lab and the authors of the GitHub Copilot traces for making their records public. I used AI tools to write and check code, find papers, and draft text. All questions, interpretations, and errors are my own. Code, results, and an interactive version are at \url{https://github.com/kazirafsanmahboob29-create/tokenplan-public}.}}
 \author{Kazi Rafsan Mahboob\\[2pt]\normalsize Mathematics and Economics, Dartmouth College}
 \date{Working paper, December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 \begin{singlespace}
-\noindent Companies that use several AI models can lower their costs by sending each task to the cheapest suitable one. This paper studies a cost that such a strategy can overlook. When an AI agent changes models partway through a task, the new model usually has to read the whole conversation again at full price, because saved work in a cache belongs to the model that produced it. I measure this loss in public usage records from two services and test its cause in a controlled experiment. On the larger service, 42\% of input was read from cache within a minute when users kept the same model, and 0.5\% when they moved to a new one. In the experiment, a true change of model lost all of the cached text. I then derive when a switch pays for itself, and the share of cached input above which a model with lower listed prices becomes the more expensive choice.
+\noindent Companies that use several AI models can lower their costs by sending each task to the cheapest suitable one. This paper studies a cost that such a strategy can overlook. When an AI agent changes models partway through a task, the new model usually has to read the whole conversation again at full price, because saved work in a cache belongs to the model that produced it. I measure this loss in public usage records from three services and test its cause in a controlled experiment. On GitHub Copilot, 78\% of input was read from cache within a minute when the model stayed the same, and 3\% after a move to a new model. On a second service the figures were 42\% and 0.5\%, although there the loss disappeared after an hour, when almost nothing was cached for anyone. In the experiment, every true change of model lost all of the cached text. I then derive when a switch pays for itself, and the share of cached input above which a model with lower listed prices becomes the more expensive choice.
 \end{singlespace}
 \end{abstract}
 \noindent\textbf{Keywords:} switching costs, artificial intelligence, prompt caching, usage-based pricing\\
@@ -34,9 +34,9 @@ This project began with a practical aim. I wanted to know whether an algorithm c
 
 That rule treats each step as a separate purchase, but the steps of a task are linked by the conversation they share. Moving to a new model therefore has a price of its own. This paper asks three questions. How much cached text is lost when the model changes? Is the change of model the cause? And when is a cheaper model still worth moving to?
 
-I answer the first question with public usage records from two services. I compare users who changed models with users who paused for a similar time and did not. On Chutes, a commercial service, users who changed models read 0.5\% of their input from cache within a minute, against 42\% for those who stayed. The gap closes within an hour, because the cache expires for everyone. I answer the second question with a controlled experiment, in which a true change of model removed the cached text in every trial and a change of name alone did not. For the third, I combine the results with list prices. A model at half the price needs eight or nine further requests to repay the move in my main example. I also show that a model with lower prices for input and output can cost more overall if its price for cached input is higher, and I derive how much input must be cached for this to happen.
+I answer the first question with public usage records from three services. I compare users who changed models with users who paused for a similar time and did not. Within a minute, moving to a new model reduced the share of cached input from 78\% to 3\% on GitHub Copilot and from 42\% to 0.5\% on Chutes, a commercial service that hosts open models. The gap narrows as the pause grows, because the cache expires for everyone. I answer the second question with a controlled experiment on a third service. Every true change of model removed the cached text, while a change of name alone preserved it in 11 of 12 conversations. For the third, I combine the results with list prices. A model at half the price needs eight or nine further requests to repay the move in my main example. I also show that a model with lower prices for input and output can cost more overall if its price for cached input is higher, and I derive how much input must be cached for this to happen.
 
-The paper relates to two areas of research. The first is the economics of switching costs, in which a customer's past purchase makes otherwise similar sellers different \citep{klemperer1987,farrell2007}. Many such costs are hard to observe. The one studied here can be counted, because it is a number of tokens multiplied by a price. The second is recent work on the market for AI models. \citet{demirer2025} study prices and demand on a large AI marketplace. \citet{liu2026} document the loss of cached input after a change of model on GitHub Copilot, and \citet{yao2026} build a routing system that takes it into account. I add a comparison with pauses of similar length, an experiment on the cause, and an analysis of what the loss means for choosing a model.
+The paper relates to two areas of research. The first is the economics of switching costs, in which a customer's past purchase makes otherwise similar sellers different \citep{klemperer1987,farrell2007}. Many such costs are hard to observe. The one studied here can be counted, because it is a number of tokens multiplied by a price. The second is recent work on the market for AI models. \citet{demirer2025} study prices and demand on a large AI marketplace. \citet{liu2026} document the loss of cached input after a change of model on GitHub Copilot, \citet{nixon2026} describe caching on Chutes, and \citet{yao2026} build a routing system that takes the loss into account. I add a comparison with pauses of similar length across services, an experiment on the cause, and an analysis of what the loss means for choosing a model. The last part is also related to work on prices that buyers overlook \citep{gabaix2006}. Here the price is published, but it is easy to miss.
 
 Section 2 explains prompt caching. Section 3 describes the data and methods. Section 4 presents the results. Section 5 discusses them, Section 6 states the limitations, and Section 7 concludes.
 
@@ -52,23 +52,23 @@ A seller of AI models therefore posts at least three prices: one for input read 
 
 \subsection{Usage records}
 
-I use public, anonymous records from two services. Table \ref{tab:data} summarizes them. FreeInference is run by the Harvard MaDSys lab and is used mainly by coding agents. I analyzed six weeks of its records first, then nine other weeks that I had set aside. Chutes is a commercial service that hosts mostly open models \citep{nixon2026}. I use the period in which it reports cached tokens. I remove accounts with more than 1,000 requests in a day, many of which are resellers that combine many customers.
+I use public, anonymous records from three services. Table \ref{tab:data} summarizes them. FreeInference is run by the Harvard MaDSys lab and is used mainly by coding agents. I analyzed six weeks of its records first, then nine other weeks that I had set aside. Chutes is a commercial service that hosts mostly open models \citep{nixon2026}. I use the period in which it reports cached tokens. I remove accounts with more than 1,000 requests in a day, many of which are resellers that combine many customers. The third set of records covers one week of GitHub Copilot's coding agent and was released by \citet{liu2026}. It identifies both sessions and the turns within them.
 
 \begin{table}[!t]\centering
 \begin{threeparttable}
 \caption{Usage records}\label{tab:data}
-\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lccc}
+\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lcccc}
 \toprule
- & \multicolumn{2}{c}{FreeInference} & Chutes \\ \cmidrule(lr){2-3}
- & First sample & Second sample & \\ \midrule
-Period & 6 weeks, 2026 & 9 weeks, 2026 & Feb.\ 3 to Apr.\ 12, 2026 \\
-Unit & Session & Session & User \\
-Number of units & 2,995 & 10,961 & 61,116 \\
-Units that switched within a minute & 22 & 79 & 9,696 \\
-Conversations identified & Yes & Yes & No \\
+ & \multicolumn{2}{c}{FreeInference} & Chutes & GitHub Copilot \\ \cmidrule(lr){2-3}
+ & First sample & Second sample & & \\ \midrule
+Period in 2026 & 6 weeks & 9 weeks & Feb.\ 3 to Apr.\ 12 & June 1 to 7 \\
+Unit & Session & Session & User & Session \\
+Number of units & 2,995 & 10,961 & 61,116 & 301,026 \\
+Units that switched within a minute & 22 & 79 & 9,696 & 2,770 \\
+Conversations identified & Yes & Yes & No & Yes \\
 \bottomrule
 \end{tabular}
-\note{Chutes counts are after removing accounts with more than 1,000 requests in a day. They cover 105 million requests, some of which were made in the week before cached tokens were first recorded and are used only to see which models a user had tried.}
+\note{On Chutes and Copilot, switches are to a model new to the user or session. Chutes counts are after removing accounts with more than 1,000 requests in a day. They cover 105 million requests, some of which were made in the week before cached tokens were first recorded and are used only to see which models a user had tried.}
 \end{threeparttable}
 \end{table}
 
@@ -81,7 +81,9 @@ I pair each request with the next one from the same session or user and group th
 \end{equation}
 Grouping by pause matters because a cache also fades while a user is away. Without it, the cost of switching would be mixed with the cost of waiting.
 
-On FreeInference I keep pairs in which the input did not become shorter, a sign that the same task was continuing. Chutes does not identify conversations, so I use a stricter rule. The later input must be at least as long as the earlier one, and longer by no more than the earlier reply and 2,000 tokens. A switch must also go to a model that the user was not seen using in the previous 24 hours. The 95\% confidence intervals come from 1,000 bootstrap draws over sessions on FreeInference and users on Chutes. I fixed the method for each service before seeing its result. For Chutes, I also set a rule in advance: the pattern would be said to hold only if the loss appeared at every length of pause.
+On FreeInference I keep pairs in which the input did not become shorter, a sign that the same task was continuing. Chutes does not identify conversations, so I use a stricter rule. The later input must be at least as long as the earlier one, and longer by no more than the earlier reply and 2,000 tokens. A switch must also go to a model that the user was not seen using in the previous 24 hours. On Copilot, I compare the last request of each turn with the first request of the next turn in the same session. This is the point at which a user returns and the model can change. I count a switch when the model is new to the session, and report returns to an earlier model separately.
+
+The 95\% confidence intervals come from 1,000 bootstrap draws over sessions on FreeInference and Copilot and over users on Chutes. I fixed the method for each service before seeing its result, and set a rule for two of them. On Chutes, the pattern would be said to hold only if the loss appeared at every length of pause. On Copilot, it would be supported only if the loss appeared at every pause under an hour.
 
 \subsection{Controlled experiment}
 
@@ -128,7 +130,7 @@ Under 1 minute & 0.988 & 0.711 & $-0.276$ & $[-0.371,\,-0.183]$ \\
 \end{threeparttable}
 \end{table}
 
-Chutes provides far more evidence (Table \ref{tab:chutes}). Within a minute, users who switched to a new model read 0.5\% of their input from cache, and users who stayed read 41.6\%. The gap then narrows, because the cache fades for those who stay as well. After an hour, about 1\% was cached whether or not the model had changed, and the share was slightly higher after a switch. By the rule I set in advance, which required a loss at every pause, the pattern does not hold. Under an hour, it is clear in every group.
+Chutes provides far more evidence (Table \ref{tab:chutes}). Within a minute, users who switched to a new model read 0.5\% of their input from cache, and users who stayed read 41.6\%. The gap then narrows, because the cache fades for those who stay as well. The rule I set in advance was not met. After an hour, about 1\% was cached whether or not the model had changed, and the share was slightly higher after a switch. Under an hour, the loss is clear in every group.
 
 \begin{table}[!t]\centering
 \begin{threeparttable}
@@ -156,11 +158,33 @@ Returns within 24 hours & $-0.348$ & $-0.127$ & $-0.021$ & 0.003 \\
 
 Users may have moved to models that cache less in general. The lower part of Table \ref{tab:chutes} addresses this by comparing each switch with users who stayed on the same new model. The gap becomes larger, not smaller. Under every definition the loss is present at pauses shorter than an hour.
 
-These results suggest that the 71\% in my second FreeInference sample was unusual. I tested several explanations. Part of it comes from agents that returned to a model used earlier in the session, for which 79\% of input was cached, against 57\% for models new to the session. The rest remains unexplained.
+Chutes does not record conversations, so some of these pairs may join separate tasks. GitHub Copilot does record them, and Table \ref{tab:copilot} shows the same pattern. Within a minute, 78\% of input was cached when the model stayed the same and 3.4\% when it changed to one new to the session. The loss appears at every length of pause, so the rule for this service was met. Returns to an earlier model kept more, 21\% within a minute, but far less than those who stayed.
+
+\begin{table}[!t]\centering
+\begin{threeparttable}
+\caption{Share of input read from cache, GitHub Copilot}\label{tab:copilot}
+\small\setlength{\tabcolsep}{4.5pt}\begin{tabular}{lcccc}
+\toprule
+ & Under & 1 to 5 & 5 to 60 & 1 hour \\
+ & 1 minute & minutes & minutes & or more \\ \midrule
+Stay & 0.780 & 0.730 & 0.198 & 0.057 \\
+Switch to a new model & 0.034 & 0.030 & 0.028 & 0.028 \\
+Difference & $-0.746$ & $-0.699$ & $-0.171$ & $-0.028$ \\
+95\% interval & {\footnotesize$[-0.752,-0.740]$} & {\footnotesize$[-0.704,-0.695]$} & {\footnotesize$[-0.175,-0.166]$} & {\footnotesize$[-0.033,-0.022]$} \\
+Sessions that switched & 2,770 & 3,183 & 3,471 & 1,491 \\[3pt]
+Return to an earlier model & 0.211 & 0.225 & 0.054 & 0.020 \\
+Difference from stay & $-0.569$ & $-0.505$ & $-0.144$ & $-0.037$ \\
+\bottomrule
+\end{tabular}
+\note{The last request of one turn against the first request of the next. A new model is one not used earlier in the session. Intervals resample sessions.}
+\end{threeparttable}
+\end{table}
+
+The second FreeInference sample remains an exception. Part of its 71\% comes from returns to a model used earlier in the session, for which 79\% of input was cached. Even for models new to the session, however, 57\% was cached, against 3.4\% on Copilot and 0.5\% on Chutes. Text shared between sessions explains little of this. The records do not show which model answered each request, so I cannot say more.
 
 \subsection{Experimental evidence on the cause}
 
-Table \ref{tab:exp} reports the experiment. When the model stayed the same, 99\% of input came from cache. When it truly changed, nothing did, in all 18 conversations. When only the name changed, the cache survived in 11 of 12 conversations. I do not know what caused the exception. When a conversation left a model and came straight back, 99\% was still cached. On this service, changing the model causes the loss, and changing its name does not.
+Table \ref{tab:exp} reports the experiment. When the model stayed the same, 99\% of input came from cache. When it truly changed, nothing did, in all 18 conversations. When only the name changed, the cache survived in 11 of 12 conversations. I do not know what caused the exception. When a conversation left a model and came straight back, 99\% was still cached. On this service, changing the model causes the loss, and changing its name usually does not. The result for returns is stronger than in the Copilot records. In the experiment the return came within seconds, while a Copilot user may have left the earlier model long before.
 
 \begin{table}[!t]\centering
 \begin{threeparttable}
@@ -182,18 +206,20 @@ The experiment also carries a caution for other researchers. The service's repli
 
 \subsection{Cache decay over time}
 
-A switching cost of this kind fades, and the speed depends on the service. Figure \ref{fig:decay} shows the share still cached on Chutes when the model did not change. It fell by half after the first minute and was below 6\% after five. On FreeInference, 80\% was still cached after a pause of 5 to 60 minutes (Table \ref{tab:fi}). This analysis is exploratory. It implies that a user deciding when to switch needs to know how long a particular service keeps its cache.
+A switching cost of this kind fades, and the way it fades depends on the service. Figure \ref{fig:decay} shows the share still cached when the model did not change. On Chutes, it fell by half after the first minute and kept falling. On Copilot, it stayed above 70\% for five minutes and then dropped to 22\%. The cost of leaving is therefore high for five minutes and much lower in the sixth. On FreeInference, 80\% was still cached after a pause of 5 to 60 minutes. This part of the analysis is exploratory. It implies that a user deciding when to switch needs to know how long a particular service keeps its cache.
 
 \begin{figure}[!t]\centering
-\caption{Cached share on Chutes by length of pause, same model}\label{fig:decay}
+\caption{Cached share by length of pause when the model did not change}\label{fig:decay}
 \begin{tikzpicture}
-\begin{axis}[ybar,bar width=20pt,width=.92\textwidth,height=6.2cm,ymin=0,ymax=48,axis lines*=left,ylabel={Percent of input from cache},xlabel={Minutes since the last request},
-symbolic x coords={0--1,1--2,2--5,5--10,10--15,15--20,20--30,30--45,45--60},xtick=data,nodes near coords,every node near coord/.append style={font=\footnotesize},tick label style={font=\footnotesize},label style={font=\small}]
-\addplot[fill=black!55,draw=none] coordinates {(0--1,41.6)(1--2,20.3)(2--5,11.6)(5--10,5.8)(10--15,2.2)(15--20,1.6)(20--30,1.7)(30--45,1.1)(45--60,1.0)};
+\begin{axis}[ybar=1pt,bar width=12pt,width=.97\textwidth,height=6.4cm,ymin=0,ymax=88,enlarge x limits=.07,axis lines*=left,ylabel={Percent of input from cache},xlabel={Minutes since the last request},
+symbolic x coords={0--1,1--2,2--5,5--10,10--15,15--20,20--30,30--45,45--60},xtick=data,nodes near coords,every node near coord/.append style={font=\scriptsize,/pgf/number format/fixed,/pgf/number format/precision=0},tick label style={font=\footnotesize},label style={font=\small},legend style={draw=none,font=\small,at={(.98,.95)},anchor=north east},legend image code/.code={\draw[#1] (0cm,-0.08cm) rectangle (0.32cm,0.12cm);}]
+\addplot[fill=black!70,draw=none] coordinates {(0--1,78.0)(1--2,76.0)(2--5,70.7)(5--10,22.3)(10--15,20.8)(15--20,18.9)(20--30,16.9)(30--45,14.9)(45--60,12.6)};
+\addplot[fill=black!30,draw=none] coordinates {(0--1,41.6)(1--2,20.3)(2--5,11.6)(5--10,5.8)(10--15,2.2)(15--20,1.6)(20--30,1.7)(30--45,1.1)(45--60,1.0)};
+\legend{GitHub Copilot,Chutes}
 \end{axis}
 \end{tikzpicture}
 
-\begin{minipage}{.92\textwidth}\footnotesize\textit{Notes:} 48 million pairs of requests that look like one conversation, from up to 55,765 users per group.\end{minipage}
+\begin{minipage}{.95\textwidth}\footnotesize\textit{Notes:} 536 thousand pairs of turns on Copilot and 48 million pairs of requests on Chutes. Rounded to whole percentages.\end{minipage}
 \end{figure}
 
 \subsection{Break-even analysis}
@@ -244,17 +270,17 @@ For Sol and GLM at 80,000 tokens, $s^{*}=0.67$. As the conversation grows, new i
 \begin{minipage}{.86\textwidth}\footnotesize\textit{Notes:} Equation (\ref{eq:cost}) with 1,500 new tokens and 500 output tokens. To the right of the dotted line, the model with the lower listed prices costs more.\end{minipage}
 \end{figure}
 
-Coding agents usually pass this mark. \citet{liu2026} report that 90\% of input is cached on average within a turn on GitHub Copilot, at which GLM would cost 32\% more. The average on Chutes was far lower, and for users like those GLM would be the cheaper choice. The right comparison therefore depends on the work as well as the price list.
+Coding agents usually pass this mark while they are active. \citet{liu2026} report that 90\% of input is cached on average within a turn on GitHub Copilot, at which GLM would cost 32\% more. The average on Chutes was far lower, and for users like those GLM would be the cheaper choice. The right comparison therefore depends on the work as well as the price list.
 
 \section{Discussion}
 
-I began by asking whether an algorithm could lower costs by choosing a model at each step. These results suggest that it can, provided that it treats a task as one linked purchase. In practice, this gives three rules. Choose the model before a long task begins, and compare cached prices first if most of the input will be cached. Within a task, count the requests that remain, and move only if the savings will cover the cost of moving. If a pause has already outlasted the cache, switch then, because there is little left to lose.
+I began by asking whether an algorithm could lower costs by choosing a model at each step. My results do not test such an algorithm, but they show what it would have to include. It should treat a task as one linked purchase, because each move carries a cost that depends on the length of the conversation and the time since the last request. In practice, this gives three rules. Choose the model before a long task begins, and compare cached prices first if most of the input will be cached. Within a task, count the requests that remain, and move only if the savings will cover the cost of moving. If a pause has already outlasted the cache, switch then, because there is little left to lose.
 
-The results also raise a question for economics. In the standard theory, switching costs give a seller some advantage over customers it already has \citep{klemperer1987}. Here that advantage is large while a conversation is active and disappears with the cache, within minutes on one service and much later on another. The seller's own caching policy sets how long it lasts. This differs from most switching costs, which a seller cannot adjust so directly. If users respond to the cost, they should switch less in an active conversation and more after a pause. If they do not, they may be paying a cost they have not noticed. Testing which is true is the next step in this project.
+The results also raise a question for economics. In the standard theory, switching costs give a seller some advantage over customers it already has \citep{klemperer1987}. Here that advantage is large while a conversation is active and disappears with the cache, after about five minutes on one service, more gradually on another, and much later on a third. The seller's own caching policy sets how long it lasts. This differs from most switching costs, which a seller cannot adjust so directly. If users respond to the cost, they should switch less in an active conversation and more once the cache has expired. The sharp drop at five minutes on Copilot may offer a way to test this. If users do not respond, they may be paying a cost they have not noticed.
 
 \section{Limitations}
 
-\textit{Usage records.} The comparisons in Section 4.1 show an association. Some people may have switched because they were starting something new, which would lower their cached share for another reason. On Chutes, I infer from length that two requests belong to one conversation, and some of those inferences will be wrong. Both services record the model requested, which may not be the one that answered.
+\textit{Usage records.} The comparisons in Section 4.1 show an association. Some people may have switched because they were starting something new, which would lower their cached share for another reason. Others switched after a failure: on Copilot, failed requests are far more common just before a switch \citep{liu2026}. I leave out pairs with a failed request there, so the results describe the rest. The Copilot records also do not show whether the user or the system chose the new model. On Chutes, I infer from length that two requests belong to one conversation, and some of those inferences will be wrong. The records of FreeInference and Chutes give the model requested, which may not be the one that answered.
 
 \textit{Experiment.} The experiment avoids these problems, but it covers one service, three models and one day, with only seconds between requests.
 
@@ -262,12 +288,13 @@ The results also raise a question for economics. In the standard theory, switchi
 
 \section{Conclusion}
 
-Changing AI models in the middle of a task usually means paying again for text that has already been read. Records from two services show the loss, and an experiment shows that the change of model causes it. The loss is temporary, and how long it lasts depends on the service. For anyone building with several models, the cheapest price on the list is only the right one if it is also the cheapest for the text they will send most often.
+Changing AI models in the middle of a task usually means paying again for text that has already been read. Records from three services show the loss, and an experiment on one of them shows that the change of model can cause it. The loss is temporary, and how long it lasts depends on the service. For anyone building with several models, the cheapest price on the list is only the right one if it is also the cheapest for the text they will send most often.
 
 \begin{singlespace}
 \begin{thebibliography}{9}
 \bibitem[Demirer et~al.(2025)]{demirer2025} Demirer, Mert, Andrey Fradkin, Nadav Tadelis, and Sida Peng. 2025. ``The Emerging Market for Intelligence: Pricing, Supply, and Demand for LLMs.'' NBER Working Paper 34608.
 \bibitem[Farrell and Klemperer(2007)]{farrell2007} Farrell, Joseph, and Paul Klemperer. 2007. ``Coordination and Lock-In: Competition with Switching Costs and Network Effects.'' In \textit{Handbook of Industrial Organization}, vol.\ 3, 1967--2072. Elsevier.
+\bibitem[Gabaix and Laibson(2006)]{gabaix2006} Gabaix, Xavier, and David Laibson. 2006. ``Shrouded Attributes, Consumer Myopia, and Information Suppression in Competitive Markets.'' \textit{Quarterly Journal of Economics} 121 (2): 505--540.
 \bibitem[Klemperer(1987)]{klemperer1987} Klemperer, Paul. 1987. ``Markets with Consumer Switching Costs.'' \textit{Quarterly Journal of Economics} 102 (2): 375--394.
 \bibitem[Liu et~al.(2026)]{liu2026} Liu, Banruo, Haoran Qiu, \'I\~nigo Goiri, Rodrigo Fonseca, Ricardo Bianchini, and Esha Choukse. 2026. ``Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale.'' arXiv:2608.00101.
 \bibitem[Nixon et~al.(2026)]{nixon2026} Nixon, W., J. Durbin, F. Standhartinger, H. S. Gunawi, and J. Yang. 2026. ``A Year in LLM Serving: Workload Evolution, Caching and Load-Balancing.'' arXiv:2608.13573.
@@ -275,7 +302,7 @@ Changing AI models in the middle of a task usually means paying again for text t
 \end{thebibliography}
 
 \subsection*{Data sources}
-\noindent FreeInference agentic trace and Chutes metadata: Harvard MaDSys, \url{https://huggingface.co/harvardMadsys}, CC BY 4.0. FreeInference public guide: \url{https://doc.freeinference.org/claude-code}. Prices: \url{https://developers.openai.com/api/docs/pricing}, \url{https://aws.amazon.com/bedrock/pricing/}, \url{https://docs.z.ai/guides/overview/pricing}.
+\noindent FreeInference agentic trace and Chutes metadata: Harvard MaDSys, \url{https://huggingface.co/harvardMadsys}, CC BY 4.0. GitHub Copilot coding agent traces: \url{https://github.com/Azure/AzurePublicDataset}, CC BY 4.0. FreeInference public guide: \url{https://doc.freeinference.org/claude-code}. Prices: \url{https://developers.openai.com/api/docs/pricing}, \url{https://aws.amazon.com/bedrock/pricing/}, \url{https://docs.z.ai/guides/overview/pricing}.
 
 \section*{Appendix: Glossary}
 \begin{description}\setlength{\itemsep}{2pt}

@@ -1,0 +1,13 @@
+pause,comparison,sessions_stayed,sessions_switched,switches,share_stayed,share_switched,gap,ci95_low,ci95_high
+under 1 min,any switch,58928,3891,7737,0.7802,0.1764,-0.6038,-0.6217,-0.5845
+under 1 min,switch to a model new to the session,58928,2770,2836,0.7802,0.0340,-0.7463,-0.7521,-0.7401
+under 1 min,return to an earlier model,58928,1819,4901,0.7802,0.2109,-0.5693,-0.5912,-0.5453
+1 to 5 min,any switch,86530,4597,5538,0.7296,0.1327,-0.5969,-0.6177,-0.5714
+1 to 5 min,switch to a model new to the session,86530,3183,3233,0.7296,0.0302,-0.6993,-0.7040,-0.6950
+1 to 5 min,return to an earlier model,86530,1574,2305,0.7296,0.2247,-0.5049,-0.5389,-0.4609
+5 to 60 min,any switch,78420,4739,5478,0.1982,0.0391,-0.1591,-0.1657,-0.1526
+5 to 60 min,switch to a model new to the session,78420,3471,3544,0.1982,0.0277,-0.1705,-0.1749,-0.1661
+5 to 60 min,return to an earlier model,78420,1485,1934,0.1982,0.0540,-0.1441,-0.1563,-0.1328
+over 1 hour,any switch,27359,1932,1987,0.0568,0.0259,-0.0309,-0.0352,-0.0259
+over 1 hour,switch to a model new to the session,27359,1491,1507,0.0568,0.0284,-0.0284,-0.0331,-0.0222
+over 1 hour,return to an earlier model,27359,459,480,0.0568,0.0200,-0.0368,-0.0440,-0.0282

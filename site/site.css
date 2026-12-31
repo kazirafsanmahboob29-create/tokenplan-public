@@ -26,6 +26,7 @@ figure .note {margin-top:.8em;font-size:.88em}
 .four {--cell:5px}
 .fade {display:block;width:100%;height:auto;margin-top:.8em}
 .fade rect {fill:var(--cached)}
+.fade .two {fill:var(--fresh)}
 .fade line {stroke:var(--rule)}
 .fade text {fill:var(--ink);font:15px Inter,system-ui,sans-serif;text-anchor:middle}
 .byline {margin:1.1rem 0 0}
