@@ -21,11 +21,13 @@ The rules for Copilot and Chutes were fixed before each result was seen. On Copi
 
 Liu et al. ([arXiv:2608.00101](https://arxiv.org/abs/2608.00101)) documented this loss earlier, on GitHub Copilot. I compare switches with pauses of similar length, using the public week of their data.
 
+For Chutes and Copilot, a second program written separately from the rules reproduced the results from the same records.
+
 **2. A change of model can cause the loss by itself.** In a controlled experiment on FreeInference, staying kept 99% of the input cached, a real switch kept 0% in all 18 conversations, a second name for the same model kept 99% (11 of 12 conversations), and coming straight back kept 99%.
 
 **3. The cost fades, at a speed that depends on the service.** On Copilot, 71% was still cached after 2 to 5 minutes and 22% after 5 to 10. On Chutes, less than 6% was cached after five minutes. On FreeInference, 80% was still cached after 5 to 60 minutes.
 
-**4. For agents that reuse most of their input, the cached price can decide which model is cheaper.** GLM 5.3 on Amazon Bedrock costs less than GPT-6.2 Sol for input and output. With 80,000 tokens of conversation, 99% of it cached, it costs 78% more per request. Below about two-thirds cached, it is cheaper. List prices, December 2026.
+**4. For agents that reuse most of their input, the cached price can decide which model is cheaper.** GLM 5.3 on Amazon Bedrock costs less than GPT-6.2 Sol for input and output. With 80,000 tokens of conversation, 99% of it cached, it costs 78% more per request. Below about two-thirds cached, GLM is the cheaper of the two. Over 1,000 jobs of 60 requests, the difference is about $620. List prices, December 2026.
 
 ## Use it
 
@@ -50,6 +52,22 @@ Prices are dollars per million tokens: input, cached input, output. The answer c
 | `code/chutes_extract.py`, `chutes_launch.py`, `launch_study.py` | Supporting tools. No launch-study result is reported here |
 | `METHODS.md` | Definitions and exclusions for the FreeInference records |
 | `site/` | Source of the interactive paper |
+
+## Reproduce the results
+
+Install with `pip install -r requirements.txt`. None of these steps needs a paid service.
+
+**The experiment.** `python code/cache_experiment.py report` reads the saved token counts. It looks for them in `data/live/cache_experiment.jsonl`, so copy `results/cache_experiment.jsonl` there first. To run it again, get a free key from freeinference.org, put `FREEINFERENCE_API_KEY=...` in a file named `.env`, and use `TOKENPLAN_ALLOW_LIVE=1 python code/cache_experiment.py run`.
+
+**GitHub Copilot.** Download the seven `.tar.gz` files of release `ghcp-coding-agent-2026` from github.com/Azure/AzurePublicDataset (3.2 GB) into one folder, then run `python code/copilot_cache.py run FOLDER out.csv`. It takes a few minutes on a laptop.
+
+**FreeInference.** Download the dataset `harvardMadsys/freeinference_agentic_trace` from Hugging Face at the version named at the top of `code/cache_switching.py`, then run `python code/cache_switching.py FOLDER`.
+
+**Chutes.** This needs about 90 GB of downloads and a machine with 96 GB of memory. Run `chutes_extract.py` to record the file list and check every file, then `chutes_cache_run.py prepare` and `chutes_cache_run.py run`. Each file lists its options at the top.
+
+**The prices.** `code/switch_or_stay.py` reproduces the costs in Section 4 when given the prices in Table 6.
+
+## Tests
 
 Run the tests with `pip install -r requirements.txt` and `pytest -q code/tests`. Expected: 29 passed.
 

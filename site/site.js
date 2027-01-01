@@ -1,5 +1,5 @@
 (() => {
-  const {compare, task, models, warm, request} = switching;
+  const {compare, task, models} = switching;
   const get = id => document.getElementById(id);
   const context = get('context'), calls = get('calls'), kept = get('kept'), move = get('move');
   const number = n => n.toLocaleString('en-US');
@@ -54,18 +54,6 @@
   for (const control of [context,calls,kept,move]) control.addEventListener('input',calculate);
   calculate();
 
-  const receipt = get('receipt');
-  const buttons = receipt.querySelectorAll('button');
-  function priceReceipt(long) {
-    const work = {...task, context:long ? 80000 : 5000};
-    const costs = [models.sol,models.glm].map(model => cents(request(work,model,0,warm)));
-    buttons.forEach((button,i) => button.setAttribute('aria-pressed', Boolean(i)===long));
-    receipt.querySelectorAll('.totals td').forEach((price,i) => price.textContent=costs[i]);
-    receipt.querySelector('[role=status]').textContent = 'Sol '+costs[0]+', GLM '+costs[1];
-  }
-  buttons.forEach((button,i) => button.addEventListener('click', () => priceReceipt(Boolean(i))));
-  priceReceipt(true);
-
   // Definitions come from the glossary, so each is written once. Without this script the links still jump there.
   const tip = document.createElement('div');
   tip.className = 'tip';
@@ -95,7 +83,7 @@
     let touched = false;
     term.addEventListener('pointerdown', event => {touched = event.pointerType !== 'mouse'});
     term.addEventListener('mouseenter', () => show(term));
-    term.addEventListener('mouseleave', event => {if (event.relatedTarget !== tip) hide()});
+    term.addEventListener('mouseleave', event => {if (!touched && event.relatedTarget !== tip) hide()});
     term.addEventListener('focus', () => show(term));
     term.addEventListener('blur', hide);
     term.addEventListener('click', event => {if (touched) {event.preventDefault(); show(term)} else hide()});

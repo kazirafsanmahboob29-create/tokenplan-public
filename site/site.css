@@ -84,6 +84,28 @@ input {padding:0;border:none}
 #advice {margin-top:.9em}
 dt {margin-top:1em;font:600 1rem/1.4 Inter,system-ui,sans-serif}
 dt:first-child {margin-top:0}
+main {overflow-wrap:break-word}
+.cite {text-decoration:none}
+.cite:hover {text-decoration:underline}
+.m {white-space:nowrap}
+.eq {display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem;margin:1.3rem 0;overflow-x:auto}
+.eq math {font-size:1.12em}
+.scroll {overflow-x:auto}
+.plain {table-layout:auto}
+.plain caption {padding-bottom:.6em}
+.plain td,.plain th+th {padding-left:.9em}
+.plain thead th {vertical-align:bottom}
+.plain tbody tr:last-child {border-bottom:1px solid var(--rule)}
+.lines {display:block;width:100%;height:auto;margin-top:.8em}
+.lines text {fill:var(--ink);font:15px Inter,system-ui,sans-serif}
+.lines line {stroke:var(--rule)}
+.lines .dash {stroke-dasharray:3 5;stroke:var(--ink)}
+.lines path {fill:none;stroke-width:3}
+.lines .one {stroke:var(--cached)}
+.lines .two {stroke:var(--fresh)}
+ul.refs {list-style:none;padding:0;margin:0}
+ul.refs li {padding-left:1.5em;text-indent:-1.5em}
+dt:target,.refs li:target {background:var(--raised)}
 dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--raised)}
 .print-example {display:none}
 .sr {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
