@@ -24,6 +24,9 @@ figure .note {margin-top:.8em;font-size:.88em}
 .four th:first-child {width:19%}
 .four th:last-child,.four td:last-child {width:17%}
 .four {--cell:5px}
+.even th:last-child,.even td:last-child {width:auto}
+@media screen and (min-width:811px) {.even {--cell:4px}}
+@media screen and (max-width:810px) {.even th {font-size:.9em}}
 .fade {display:block;width:100%;height:auto;margin-top:.8em}
 .fade rect {fill:var(--cached)}
 .fade .two {fill:var(--fresh)}

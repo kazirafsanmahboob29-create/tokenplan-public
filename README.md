@@ -17,7 +17,7 @@ When an AI agent changes models in the middle of a task, the new model usually h
 | FreeInference, first sample | 98% | 10% | 22 sessions |
 | FreeInference, second sample | 99% | 71% | 79 sessions |
 
-The rules for Copilot and Chutes were fixed before each result was seen. On Copilot, which records real sessions, the loss appears at every pause and the rule is met. The rule for Chutes required a loss at every pause, and by that rule the pattern **does not hold**: after an hour, about 1% was cached whether or not the model changed. Under an hour, the loss appears in every group. The 71% is an exception and is only partly explained.
+The rules for Copilot and Chutes were fixed before each result was seen. On Copilot, which records real sessions, the loss appears at every pause and the rule is met. The rule for Chutes required a loss at every pause, and by that rule the pattern **does not hold**: after an hour, about 1% was cached whether or not the model changed. Under an hour, the loss appears in every group, and it does not depend on the length limit used to infer conversations (`results/chutes_length_rule.csv`). The 71% is an exception and is only partly explained.
 
 Liu et al. ([arXiv:2608.00101](https://arxiv.org/abs/2608.00101)) documented this loss earlier, on GitHub Copilot. I compare switches with pauses of similar length, using the public week of their data.
 
@@ -25,7 +25,7 @@ For Chutes and Copilot, a second program written separately from the rules repro
 
 **2. A change of model can cause the loss by itself.** In a controlled experiment on FreeInference, staying kept 99% of the input cached, a real switch kept 0% in all 18 conversations, a second name for the same model kept 99% (11 of 12 conversations), and coming straight back kept 99%.
 
-**3. The cost fades, at a speed that depends on the service.** On Copilot, 71% was still cached after 2 to 5 minutes and 22% after 5 to 10. On Chutes, less than 6% was cached after five minutes. On FreeInference, 80% was still cached after 5 to 60 minutes.
+**3. The cost fades, at a speed that depends on the service and the model.** On Copilot, 71% was still cached after 2 to 5 minutes and 22% after 5 to 10. On Chutes, less than 6% was cached after five minutes. On FreeInference, 80% was still cached after 5 to 60 minutes. In a second experiment there, with pauses set at random, DeepSeek V4 Flash kept its cache for an hour, GLM 5.3 Flash for 30 minutes, and Qwen 3.6 35B for less than one minute (five conversations per model and pause).
 
 **4. For agents that reuse most of their input, the cached price can decide which model is cheaper.** GLM 5.3 on Amazon Bedrock costs less than GPT-6.2 Sol for input and output. With 80,000 tokens of conversation, 99% of it cached, it costs 78% more per request. Below about two-thirds cached, GLM is the cheaper of the two. Over 1,000 jobs of 60 requests, the difference is about $620. List prices, December 2026.
 
@@ -45,6 +45,8 @@ Prices are dollars per million tokens: input, cached input, output. The answer c
 | `code/chutes_cache.py`, `chutes_cache_run.py`, `cache_feasibility.py` | Chutes records: result 1 |
 | `code/copilot_cache.py` | GitHub Copilot records: results 1 and 3 |
 | `code/cache_experiment.py` | The experiment: result 2. Needs a free FreeInference key |
+| `code/cache_timing.py` | The second experiment, with assigned pauses: result 3 |
+| `code/chutes_cache_vary.py` | Chutes with other limits for inferring conversations |
 | `code/cache_fade.py` | Cache decay on Chutes: result 3 |
 | `code/switch_or_stay.py` | The cost calculation: result 4 |
 | `docs/*_plan.md` | Rules fixed before the experiment and the Chutes and Copilot results |
@@ -65,7 +67,7 @@ Install with `pip install -r requirements.txt`. None of these steps needs a paid
 
 **Chutes.** This needs about 90 GB of downloads and a machine with 96 GB of memory. Run `chutes_extract.py` to record the file list and check every file, then `chutes_cache_run.py prepare` and `chutes_cache_run.py run`. Each file lists its options at the top.
 
-**The prices.** `code/switch_or_stay.py` reproduces the costs in Section 4 when given the prices in Table 6.
+**The prices.** `code/switch_or_stay.py` reproduces the costs in Section 4 when given the prices in Table 7.
 
 ## Tests
 
