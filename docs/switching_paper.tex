@@ -331,7 +331,7 @@ For economists, the results raise a question about how sellers of AI models comp
 
 \textit{Costs.} Sections 4.4 and 4.5 compare cost alone at list prices. The models differ in quality and speed, and a more expensive model that succeeds the first time may be cheaper in the end. With 99\% of the conversation cached, Sol is cheaper than GLM on Amazon Bedrock above about 13,700 tokens, or 14,400 if fees for writing to a cache are included. GLM's maker, Z.ai, charges less than Amazon. At its prices a request at 80,000 tokens costs 48\% more than on Sol, and Sol is cheaper above about 24,000 tokens.
 
-\section{Conclusion and Further Research}
+\section{Conclusion and Areas for Further Research}
 
 An algorithm that always chose the model with the lowest price would make two mistakes. During a task, it would ignore the saved work that is lost when a new model takes over. On Copilot and Chutes this was almost all of it when the pause was short, and in my experiment on FreeInference it was all of it, although one of the two samples of real use on that service remains unexplained. Before a task, it would compare the prices of new input and output, when the cost of a long conversation is decided mainly by the price of cached input. Both mistakes can be avoided, because the size of the loss and the point at which it is repaid can be calculated from the length of the conversation, the state of the cache and the prices. What remains unknown is how people and companies respond to these costs, and I plan to take the research in four directions.
 

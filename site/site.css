@@ -108,6 +108,49 @@ main {overflow-wrap:break-word}
 .lines .two {stroke:var(--fresh)}
 ul.refs {list-style:none;padding:0;margin:0}
 ul.refs li {padding-left:1.5em;text-indent:-1.5em}
+.calc {border:1px solid var(--rule);padding:1.5rem}
+.calc figcaption {font:650 1.2rem/1.3 Inter,system-ui,sans-serif}
+.calc .set {margin-top:.4em}
+.calc fieldset {border:0;margin:1.3rem 0 0;padding:0}
+.calc legend,.calc label,.calc .side {font:500 1rem/1.35 Inter,system-ui,sans-serif;padding:0}
+.pick {display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.5rem}
+.pick label {position:relative;display:block;cursor:pointer}
+.pick input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span {display:block;height:100%;padding:.7em .8em;border:2px solid var(--rule)}
+.pick small {display:block;font-size:.86rem;font-weight:400}
+.pick label:hover span {border-color:var(--ink)}
+.pick input:checked+span {border-color:var(--fresh);background:var(--raised);box-shadow:inset 0 4px 0 var(--fresh)}
+.pick input:focus-visible+span {outline:2px solid var(--ink);outline-offset:3px}
+.two {display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 2rem;margin-top:1.4rem}
+.calc output {font-weight:650}
+.calc input[type=range] {-webkit-appearance:none;appearance:none;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer}
+.calc input[type=range]::-webkit-slider-runnable-track {height:10px;background:linear-gradient(var(--fresh) 0 0) 0/var(--at) 100% no-repeat,var(--rule)}
+.calc input[type=range]::-moz-range-track {height:10px;background:linear-gradient(var(--fresh) 0 0) 0/var(--at) 100% no-repeat,var(--rule)}
+.calc input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:24px;height:28px;margin-top:-9px;border:3px solid var(--paper);border-radius:0;background:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.calc input[type=range]::-moz-range-thumb {width:18px;height:22px;border:3px solid var(--paper);border-radius:0;background:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.calc input[type=range]:hover::-webkit-slider-thumb {background:var(--fresh)}
+#outcome {margin-top:1.1rem;padding:1rem 1.1rem;background:var(--raised);min-height:6.4rem}
+#verdict {font:650 1.45rem/1.25 Inter,system-ui,sans-serif}
+#verdict.stay {color:var(--fresh)}
+#verdict.go {color:#d3a9b8}
+#advice {margin-top:.35em}
+.race {margin-top:1.1rem}
+.side {min-height:1.35em}
+#cells {display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin:.45rem 0;cursor:pointer}
+#cells i {height:11px;background:#241720;transition:background .14s steps(2) var(--wait),opacity .14s}
+#cells .behind {background:var(--fresh)}
+#cells .ahead {background:#c592a5}
+#cells .later {opacity:.38}
+#cells .line {box-shadow:0 -2px 0 var(--ink)}
+#cells .now {box-shadow:inset 2px 0 0 var(--ink),inset -2px 0 0 var(--ink)}
+#cells .now.line {box-shadow:inset 2px 0 0 var(--ink),inset -2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+.race label {display:block;margin-top:.9rem}
+@media screen and (max-width:640px) {
+  .calc {padding:1rem}
+  .pick,.two {grid-template-columns:1fr}
+  #outcome {min-height:9rem}
+  #cells {gap:1px}
+}
 dt:target,.refs li:target {background:var(--raised)}
 dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--raised)}
 .print-example {display:none}

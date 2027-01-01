@@ -1,7 +1,7 @@
 (() => {
   const {compare, task, models} = switching;
   const get = id => document.getElementById(id);
-  const context = get('context'), calls = get('calls'), kept = get('kept'), move = get('move');
+  const context = get('context'), calls = get('calls'), kept = get('kept');
   const number = n => n.toLocaleString('en-US');
   const cents = usd => (usd*100).toFixed(2)+'¢';
   const amount = usd => usd < .00005 ? 'less than 0.01¢' : cents(usd);
@@ -23,35 +23,55 @@
       : 'Back on the original model, the old text is still cached.';
   });
 
-  function showInput(input, label, value) {
+  // The chart: one column per request, one block per equal slice of cost. Blocks above the line mean the move is still behind.
+  const COLUMNS = 30, ROWS = 12, cells = get('cells'), grid = [];
+  for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLUMNS; col++) {
+    const cell = document.createElement('i');
+    cell.style.setProperty('--wait', col*14+'ms');
+    cells.append(cell);
+    grid.push(cell);
+  }
+  cells.addEventListener('click', event => {
+    const box = cells.getBoundingClientRect();
+    calls.value = Math.ceil((event.clientX-box.left)/box.width*COLUMNS);
+    calculate();
+  });
+
+  function setSlider(input, label, value) {
     get(label).value = value;
     input.setAttribute('aria-valuetext', value);
+    input.style.setProperty('--at', (input.value-input.min)/(input.max-input.min)*100+'%');
   }
 
   function calculate() {
-    const work = {...task, context: +context.value};
-    const remaining = +calls.value;
-    const model = models[move.value];
-    const {staying, moving, first} = compare(work, models.sol, model, remaining, +kept.value/100);
-    const a = staying.at(-1), b = moving.at(-1);
-    document.querySelector('.print-example').textContent =
-      'Example: moving from GPT-6.2 Sol to '+model.name+' with '+number(work.context)+' tokens so far, '+
-      requests(remaining)+' left and '+kept.value+'% still cached after the move.';
-    showInput(context,'length',number(work.context)+' tokens');
-    showInput(calls,'count',String(remaining));
-    showInput(kept,'share',kept.value+'%');
-    blocks(get('move-stack'), +kept.value);
-    get('stay-total').textContent = cents(a);
-    get('move-total').textContent = cents(b);
-    const verdict = a===b ? 'Both choices cost the same.' :
-      (b>a?'Staying':'Switching')+' saves '+amount(Math.abs(b-a))+' over '+requests(remaining)+'.';
-    const when = first === null ? 'The move never pays for itself at these prices.' :
-      first===1 && b>a ? 'Moving is cheaper at first, but that advantage disappears as the conversation grows.' :
-      first===1 ? 'Moving costs less from the first request.' :
-      'The move pays for itself after '+requests(first)+'.';
-    get('advice').textContent = verdict+' '+when;
+    const model = models[document.querySelector('[name=move]:checked').value];
+    const left = +calls.value;
+    const {staying, moving, first} = compare({...task, context:+context.value}, models.sol, model, COLUMNS, +kept.value/100);
+    const behind = moving.map((cost,i) => cost-staying[i]);
+    const most = Math.max(0,...behind), least = Math.max(0,...behind.map(x => -x));
+    let above = Math.round(ROWS*most/(most+least || 1));
+    if (most > 0) above = Math.max(1,above);
+    if (least > 0) above = Math.min(ROWS-1,above);
+    const slice = Math.max(above ? most/above : 0, ROWS-above ? least/(ROWS-above) : 0) || 1;
+    grid.forEach((cell,k) => {
+      const row = Math.floor(k/COLUMNS), col = k%COLUMNS, size = Math.max(1,Math.round(Math.abs(behind[col])/slice));
+      const on = behind[col] > 0 ? row < above && row >= above-size : row >= above && row < above+size;
+      cell.className = (on ? behind[col] > 0 ? 'behind' : 'ahead' : '')+(col >= left ? ' later' : '')+(col === left-1 ? ' now' : '')+(row === above && above ? ' line' : '');
+    });
+    setSlider(context,'length',number(+context.value)+' tokens');
+    setSlider(kept,'share',kept.value+'%');
+    setSlider(calls,'count',String(left));
+    const gap = behind[left-1];
+    get('verdict').textContent = gap > 0 ? 'Stay on GPT-6.2 Sol' : 'Move to '+model.name;
+    get('verdict').className = gap > 0 ? 'stay' : 'go';
+    get('advice').textContent = 'With '+requests(left)+' left, moving costs '+amount(Math.abs(gap))+(gap > 0 ? ' more' : ' less')+
+      ' ('+cents(moving[left-1])+' against '+cents(staying[left-1])+'). '+
+      (first === null ? 'At these prices it never catches up.' : first === 1 && behind[COLUMNS-1] > 0 ? 'It starts out cheaper but falls behind as the conversation grows.' :
+       first === 1 ? 'It is cheaper from the first request.' : 'It catches up at request '+first+'.');
+    get('top').textContent = most > 0 ? 'Moving has cost more' : '';
+    get('bottom').textContent = least > 0 ? 'Moving has cost less' : '';
   }
-  for (const control of [context,calls,kept,move]) control.addEventListener('input',calculate);
+  document.querySelectorAll('#calculator input').forEach(input => input.addEventListener('input',calculate));
   calculate();
 
   // Definitions come from the glossary, so each is written once. Without this script the links still jump there.

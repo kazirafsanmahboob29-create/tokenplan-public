@@ -141,38 +141,27 @@
 </figure>
 
 <p>Which side of the threshold a buyer is on depends on how the model is used. For coding agents, <a class="cite" href="#r-liu2026">Liu et al. (2026)</a> report that 90% of all input is cached on average within a turn. For the request in the figure this corresponds to 92% of the existing conversation, and a buyer who expects that share would pay 37% more on GLM. On Chutes, users who stayed on the same model after a pause of less than a minute read 42% of their input from cache, and at that share GLM is cheaper. The same price list can therefore lead two buyers to different models without either of them being mistaken.</p>
-<figure id="calculator">
-      <figcaption>Try it. The cost of switching and staying in other cases</figcaption>
-      <div class="controls screen">
-        <label>Move from GPT-6.2 Sol to
-          <select id="move">
-            <option value="glm">GLM 5.3</option>
-            <option value="terra" selected>GPT-6.1 Terra</option>
-            <option value="flash">DeepSeek V4.1 Flash</option>
-          </select>
-        </label>
-        <label>Conversation so far <output for="context" id="length">80,000 tokens</output>
-          <input id="context" type="range" min="5000" max="80000" step="1000" value="80000">
-        </label>
-        <label>Requests left <output for="calls" id="count">8</output>
-          <input id="calls" type="range" min="1" max="60" value="8">
-        </label>
-        <label>Cached after moving <output for="kept" id="share">10%</output>
-          <input id="kept" type="range" min="0" max="99" value="10">
-        </label>
-      </div>
-      <p class="print-example"></p>
-      <div id="outcome" role="status">
-        <table>
-          <thead><tr><th scope="col">Choice</th><th scope="col">Old text on first request</th><th scope="col">Total cost</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Stay</th><td id="stay-stack"><!-- blocks 99 --></td><td id="stay-total"></td></tr>
-            <tr><th scope="row">Switch</th><td id="move-stack"><!-- blocks 10 --></td><td id="move-total"></td></tr>
-          </tbody>
-        </table>
-        <p id="advice"></p>
-      </div>
-    </figure>
+<figure id="calculator" class="calc">
+<figcaption>Try it. Should the agent switch models?</figcaption>
+<p class="set">An agent is partway through a task on GPT-6.2 Sol and could move to a different model.</p>
+<fieldset><legend>Move to</legend><div class="pick">
+<label><input type="radio" name="move" value="terra" checked><span>GPT-6.1 Terra<small>half the price</small></span></label>
+<label><input type="radio" name="move" value="glm"><span>GLM 5.3<small>lower prices, dearer cache</small></span></label>
+<label><input type="radio" name="move" value="flash"><span>DeepSeek V4.1 Flash<small>far cheaper</small></span></label>
+</div></fieldset>
+<div class="two">
+<label for="context">Conversation length <output for="context" id="length"></output><input id="context" type="range" min="10000" max="200000" step="5000" value="80000"></label>
+<label for="kept">Still cached after the move <output for="kept" id="share"></output><input id="kept" type="range" min="0" max="95" step="5" value="10"></label>
+</div>
+<div id="outcome" role="status"><p id="verdict"></p><p id="advice"></p></div>
+<div class="race">
+<p class="side" id="top"></p>
+<div id="cells" aria-hidden="true"></div>
+<p class="side" id="bottom"></p>
+<label for="calls">Requests left in the task <output for="calls" id="count"></output><input id="calls" type="range" min="1" max="30" value="5"></label>
+</div>
+<p class="note">Each column is one more request. Its height shows how far the move is behind or ahead in total cost by then. Prices are those in Table 7 and, for DeepSeek, its published peak prices. Each request adds 1,500 tokens of input and 500 of output. Quality and speed are not counted.</p>
+</figure>
 <p>The amounts are small for one task but not for a company that runs many of them. Starting from 5,000 tokens and continuing for 60 requests, with the conversation cached after the first of them, a job costs \<span class="m">0.95 on Sol and \</span>1.57 on GLM. At these published prices, a company that ran 1,000 such jobs a month would pay about $620 more each month for the model that charges less for new input and output. Because these prices are set in dollars, the difference weighs most on companies whose own revenues are small.</p>
 </section>
 <section>
@@ -187,7 +176,7 @@
 <p><strong>Costs.</strong> Sections 4.4 and 4.5 compare cost alone at list prices. The models differ in quality and speed, and a more expensive model that succeeds the first time may be cheaper in the end. With 99% of the conversation cached, Sol is cheaper than GLM on Amazon Bedrock above about 13,700 tokens, or 14,400 if fees for writing to a cache are included. GLM’s maker, Z.ai, charges less than Amazon. At its prices a request at 80,000 tokens costs 48% more than on Sol, and Sol is cheaper above about 24,000 tokens.</p>
 </section>
 <section>
-<h2>7. Conclusion and Further Research</h2>
+<h2>7. Conclusion and Areas for Further Research</h2>
 <p>An algorithm that always chose the model with the lowest price would make two mistakes. During a task, it would ignore the saved work that is lost when a new model takes over. On Copilot and Chutes this was almost all of it when the pause was short, and in my experiment on FreeInference it was all of it, although one of the two samples of real use on that service remains unexplained. Before a task, it would compare the prices of new input and output, when the cost of a long conversation is decided mainly by the price of cached input. Both mistakes can be avoided, because the size of the loss and the point at which it is repaid can be calculated from the length of the conversation, the state of the cache and the prices. What remains unknown is how people and companies respond to these costs, and I plan to take the research in four directions.</p>
 <p>The first is to learn whether users take the cost into account. The Copilot records suggest where to look, since the cached share falls sharply after about five minutes, but they do not show who chose each new model. I would therefore run an experiment in which participants complete tasks with a choice of models, and in which some of them, chosen at random, are shown what a switch would cost at that moment. A difference in how often the two groups switch would show whether people choose differently once the cost is visible. <a class="cite" href="#r-chetty2009">Chetty et al. (2009)</a> used the same idea to study taxes that shoppers overlook.</p>
 <p>The second is to repeat my experiments on commercial services, at different times of day and with more conversations. Identical requests to several services would show how much of the variation in Section 4.3 comes from the model, how much from the service, and how much from how busy it is. It would require a modest budget for paid requests.</p>

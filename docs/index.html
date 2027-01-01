@@ -305,6 +305,49 @@ main {overflow-wrap:break-word}
 .lines .two {stroke:var(--fresh)}
 ul.refs {list-style:none;padding:0;margin:0}
 ul.refs li {padding-left:1.5em;text-indent:-1.5em}
+.calc {border:1px solid var(--rule);padding:1.5rem}
+.calc figcaption {font:650 1.2rem/1.3 Inter,system-ui,sans-serif}
+.calc .set {margin-top:.4em}
+.calc fieldset {border:0;margin:1.3rem 0 0;padding:0}
+.calc legend,.calc label,.calc .side {font:500 1rem/1.35 Inter,system-ui,sans-serif;padding:0}
+.pick {display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.5rem}
+.pick label {position:relative;display:block;cursor:pointer}
+.pick input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span {display:block;height:100%;padding:.7em .8em;border:2px solid var(--rule)}
+.pick small {display:block;font-size:.86rem;font-weight:400}
+.pick label:hover span {border-color:var(--ink)}
+.pick input:checked+span {border-color:var(--fresh);background:var(--raised);box-shadow:inset 0 4px 0 var(--fresh)}
+.pick input:focus-visible+span {outline:2px solid var(--ink);outline-offset:3px}
+.two {display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 2rem;margin-top:1.4rem}
+.calc output {font-weight:650}
+.calc input[type=range] {-webkit-appearance:none;appearance:none;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer}
+.calc input[type=range]::-webkit-slider-runnable-track {height:10px;background:linear-gradient(var(--fresh) 0 0) 0/var(--at) 100% no-repeat,var(--rule)}
+.calc input[type=range]::-moz-range-track {height:10px;background:linear-gradient(var(--fresh) 0 0) 0/var(--at) 100% no-repeat,var(--rule)}
+.calc input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:24px;height:28px;margin-top:-9px;border:3px solid var(--paper);border-radius:0;background:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.calc input[type=range]::-moz-range-thumb {width:18px;height:22px;border:3px solid var(--paper);border-radius:0;background:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.calc input[type=range]:hover::-webkit-slider-thumb {background:var(--fresh)}
+#outcome {margin-top:1.1rem;padding:1rem 1.1rem;background:var(--raised);min-height:6.4rem}
+#verdict {font:650 1.45rem/1.25 Inter,system-ui,sans-serif}
+#verdict.stay {color:var(--fresh)}
+#verdict.go {color:#d3a9b8}
+#advice {margin-top:.35em}
+.race {margin-top:1.1rem}
+.side {min-height:1.35em}
+#cells {display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin:.45rem 0;cursor:pointer}
+#cells i {height:11px;background:#241720;transition:background .14s steps(2) var(--wait),opacity .14s}
+#cells .behind {background:var(--fresh)}
+#cells .ahead {background:#c592a5}
+#cells .later {opacity:.38}
+#cells .line {box-shadow:0 -2px 0 var(--ink)}
+#cells .now {box-shadow:inset 2px 0 0 var(--ink),inset -2px 0 0 var(--ink)}
+#cells .now.line {box-shadow:inset 2px 0 0 var(--ink),inset -2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+.race label {display:block;margin-top:.9rem}
+@media screen and (max-width:640px) {
+  .calc {padding:1rem}
+  .pick,.two {grid-template-columns:1fr}
+  #outcome {min-height:9rem}
+  #cells {gap:1px}
+}
 dt:target,.refs li:target {background:var(--raised)}
 dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--raised)}
 .print-example {display:none}
@@ -498,38 +541,27 @@ dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--ra
 </figure>
 
 <p>Which side of the threshold a buyer is on depends on how the model is used. For coding agents, <a class="cite" href="#r-liu2026">Liu et al. (2026)</a> report that 90% of all input is cached on average within a turn. For the request in the figure this corresponds to 92% of the existing conversation, and a buyer who expects that share would pay 37% more on GLM. On Chutes, users who stayed on the same model after a pause of less than a minute read 42% of their input from cache, and at that share GLM is cheaper. The same price list can therefore lead two buyers to different models without either of them being mistaken.</p>
-<figure id="calculator">
-      <figcaption>Try it. The cost of switching and staying in other cases</figcaption>
-      <div class="controls screen">
-        <label>Move from GPT-6.2 Sol to
-          <select id="move">
-            <option value="glm">GLM 5.3</option>
-            <option value="terra" selected>GPT-6.1 Terra</option>
-            <option value="flash">DeepSeek V4.1 Flash</option>
-          </select>
-        </label>
-        <label>Conversation so far <output for="context" id="length">80,000 tokens</output>
-          <input id="context" type="range" min="5000" max="80000" step="1000" value="80000">
-        </label>
-        <label>Requests left <output for="calls" id="count">8</output>
-          <input id="calls" type="range" min="1" max="60" value="8">
-        </label>
-        <label>Cached after moving <output for="kept" id="share">10%</output>
-          <input id="kept" type="range" min="0" max="99" value="10">
-        </label>
-      </div>
-      <p class="print-example"></p>
-      <div id="outcome" role="status">
-        <table>
-          <thead><tr><th scope="col">Choice</th><th scope="col">Old text on first request</th><th scope="col">Total cost</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Stay</th><td id="stay-stack"><span aria-hidden="true" class="blocks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fresh"></i></span></td><td id="stay-total"></td></tr>
-            <tr><th scope="row">Switch</th><td id="move-stack"><span aria-hidden="true" class="blocks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i><i class="fresh"></i></span></td><td id="move-total"></td></tr>
-          </tbody>
-        </table>
-        <p id="advice"></p>
-      </div>
-    </figure>
+<figure id="calculator" class="calc">
+<figcaption>Try it. Should the agent switch models?</figcaption>
+<p class="set">An agent is partway through a task on GPT-6.2 Sol and could move to a different model.</p>
+<fieldset><legend>Move to</legend><div class="pick">
+<label><input type="radio" name="move" value="terra" checked><span>GPT-6.1 Terra<small>half the price</small></span></label>
+<label><input type="radio" name="move" value="glm"><span>GLM 5.3<small>lower prices, dearer cache</small></span></label>
+<label><input type="radio" name="move" value="flash"><span>DeepSeek V4.1 Flash<small>far cheaper</small></span></label>
+</div></fieldset>
+<div class="two">
+<label for="context">Conversation length <output for="context" id="length"></output><input id="context" type="range" min="10000" max="200000" step="5000" value="80000"></label>
+<label for="kept">Still cached after the move <output for="kept" id="share"></output><input id="kept" type="range" min="0" max="95" step="5" value="10"></label>
+</div>
+<div id="outcome" role="status"><p id="verdict"></p><p id="advice"></p></div>
+<div class="race">
+<p class="side" id="top"></p>
+<div id="cells" aria-hidden="true"></div>
+<p class="side" id="bottom"></p>
+<label for="calls">Requests left in the task <output for="calls" id="count"></output><input id="calls" type="range" min="1" max="30" value="5"></label>
+</div>
+<p class="note">Each column is one more request. Its height shows how far the move is behind or ahead in total cost by then. Prices are those in Table 7 and, for DeepSeek, its published peak prices. Each request adds 1,500 tokens of input and 500 of output. Quality and speed are not counted.</p>
+</figure>
 <p>The amounts are small for one task but not for a company that runs many of them. Starting from 5,000 tokens and continuing for 60 requests, with the conversation cached after the first of them, a job costs \<span class="m">0.95 on Sol and \</span>1.57 on GLM. At these published prices, a company that ran 1,000 such jobs a month would pay about $620 more each month for the model that charges less for new input and output. Because these prices are set in dollars, the difference weighs most on companies whose own revenues are small.</p>
 </section>
 <section>
@@ -544,7 +576,7 @@ dt:target,dt:target+dd {background:var(--raised);box-shadow:0 0 0 .35em var(--ra
 <p><strong>Costs.</strong> Sections 4.4 and 4.5 compare cost alone at list prices. The models differ in quality and speed, and a more expensive model that succeeds the first time may be cheaper in the end. With 99% of the conversation cached, Sol is cheaper than GLM on Amazon Bedrock above about 13,700 tokens, or 14,400 if fees for writing to a cache are included. GLM’s maker, Z.ai, charges less than Amazon. At its prices a request at 80,000 tokens costs 48% more than on Sol, and Sol is cheaper above about 24,000 tokens.</p>
 </section>
 <section>
-<h2>7. Conclusion and Further Research</h2>
+<h2>7. Conclusion and Areas for Further Research</h2>
 <p>An algorithm that always chose the model with the lowest price would make two mistakes. During a task, it would ignore the saved work that is lost when a new model takes over. On Copilot and Chutes this was almost all of it when the pause was short, and in my experiment on FreeInference it was all of it, although one of the two samples of real use on that service remains unexplained. Before a task, it would compare the prices of new input and output, when the cost of a long conversation is decided mainly by the price of cached input. Both mistakes can be avoided, because the size of the loss and the point at which it is repaid can be calculated from the length of the conversation, the state of the cache and the prices. What remains unknown is how people and companies respond to these costs, and I plan to take the research in four directions.</p>
 <p>The first is to learn whether users take the cost into account. The Copilot records suggest where to look, since the cached share falls sharply after about five minutes, but they do not show who chose each new model. I would therefore run an experiment in which participants complete tasks with a choice of models, and in which some of them, chosen at random, are shown what a switch would cost at that moment. A difference in how often the two groups switch would show whether people choose differently once the cost is visible. <a class="cite" href="#r-chetty2009">Chetty et al. (2009)</a> used the same idea to study taxes that shoppers overlook.</p>
 <p>The second is to repeat my experiments on commercial services, at different times of day and with more conversations. Identical requests to several services would show how much of the variation in Section 4.3 comes from the model, how much from the service, and how much from how busy it is. It would require a modest budget for paid requests.</p>
@@ -632,7 +664,7 @@ if (typeof module !== 'undefined') module.exports = switching;
 <script>(() => {
   const {compare, task, models} = switching;
   const get = id => document.getElementById(id);
-  const context = get('context'), calls = get('calls'), kept = get('kept'), move = get('move');
+  const context = get('context'), calls = get('calls'), kept = get('kept');
   const number = n => n.toLocaleString('en-US');
   const cents = usd => (usd*100).toFixed(2)+'¢';
   const amount = usd => usd < .00005 ? 'less than 0.01¢' : cents(usd);
@@ -654,35 +686,55 @@ if (typeof module !== 'undefined') module.exports = switching;
       : 'Back on the original model, the old text is still cached.';
   });
 
-  function showInput(input, label, value) {
+  // The chart: one column per request, one block per equal slice of cost. Blocks above the line mean the move is still behind.
+  const COLUMNS = 30, ROWS = 12, cells = get('cells'), grid = [];
+  for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLUMNS; col++) {
+    const cell = document.createElement('i');
+    cell.style.setProperty('--wait', col*14+'ms');
+    cells.append(cell);
+    grid.push(cell);
+  }
+  cells.addEventListener('click', event => {
+    const box = cells.getBoundingClientRect();
+    calls.value = Math.ceil((event.clientX-box.left)/box.width*COLUMNS);
+    calculate();
+  });
+
+  function setSlider(input, label, value) {
     get(label).value = value;
     input.setAttribute('aria-valuetext', value);
+    input.style.setProperty('--at', (input.value-input.min)/(input.max-input.min)*100+'%');
   }
 
   function calculate() {
-    const work = {...task, context: +context.value};
-    const remaining = +calls.value;
-    const model = models[move.value];
-    const {staying, moving, first} = compare(work, models.sol, model, remaining, +kept.value/100);
-    const a = staying.at(-1), b = moving.at(-1);
-    document.querySelector('.print-example').textContent =
-      'Example: moving from GPT-6.2 Sol to '+model.name+' with '+number(work.context)+' tokens so far, '+
-      requests(remaining)+' left and '+kept.value+'% still cached after the move.';
-    showInput(context,'length',number(work.context)+' tokens');
-    showInput(calls,'count',String(remaining));
-    showInput(kept,'share',kept.value+'%');
-    blocks(get('move-stack'), +kept.value);
-    get('stay-total').textContent = cents(a);
-    get('move-total').textContent = cents(b);
-    const verdict = a===b ? 'Both choices cost the same.' :
-      (b>a?'Staying':'Switching')+' saves '+amount(Math.abs(b-a))+' over '+requests(remaining)+'.';
-    const when = first === null ? 'The move never pays for itself at these prices.' :
-      first===1 && b>a ? 'Moving is cheaper at first, but that advantage disappears as the conversation grows.' :
-      first===1 ? 'Moving costs less from the first request.' :
-      'The move pays for itself after '+requests(first)+'.';
-    get('advice').textContent = verdict+' '+when;
+    const model = models[document.querySelector('[name=move]:checked').value];
+    const left = +calls.value;
+    const {staying, moving, first} = compare({...task, context:+context.value}, models.sol, model, COLUMNS, +kept.value/100);
+    const behind = moving.map((cost,i) => cost-staying[i]);
+    const most = Math.max(0,...behind), least = Math.max(0,...behind.map(x => -x));
+    let above = Math.round(ROWS*most/(most+least || 1));
+    if (most > 0) above = Math.max(1,above);
+    if (least > 0) above = Math.min(ROWS-1,above);
+    const slice = Math.max(above ? most/above : 0, ROWS-above ? least/(ROWS-above) : 0) || 1;
+    grid.forEach((cell,k) => {
+      const row = Math.floor(k/COLUMNS), col = k%COLUMNS, size = Math.max(1,Math.round(Math.abs(behind[col])/slice));
+      const on = behind[col] > 0 ? row < above && row >= above-size : row >= above && row < above+size;
+      cell.className = (on ? behind[col] > 0 ? 'behind' : 'ahead' : '')+(col >= left ? ' later' : '')+(col === left-1 ? ' now' : '')+(row === above && above ? ' line' : '');
+    });
+    setSlider(context,'length',number(+context.value)+' tokens');
+    setSlider(kept,'share',kept.value+'%');
+    setSlider(calls,'count',String(left));
+    const gap = behind[left-1];
+    get('verdict').textContent = gap > 0 ? 'Stay on GPT-6.2 Sol' : 'Move to '+model.name;
+    get('verdict').className = gap > 0 ? 'stay' : 'go';
+    get('advice').textContent = 'With '+requests(left)+' left, moving costs '+amount(Math.abs(gap))+(gap > 0 ? ' more' : ' less')+
+      ' ('+cents(moving[left-1])+' against '+cents(staying[left-1])+'). '+
+      (first === null ? 'At these prices it never catches up.' : first === 1 && behind[COLUMNS-1] > 0 ? 'It starts out cheaper but falls behind as the conversation grows.' :
+       first === 1 ? 'It is cheaper from the first request.' : 'It catches up at request '+first+'.');
+    get('top').textContent = most > 0 ? 'Moving has cost more' : '';
+    get('bottom').textContent = least > 0 ? 'Moving has cost less' : '';
   }
-  for (const control of [context,calls,kept,move]) control.addEventListener('input',calculate);
+  document.querySelectorAll('#calculator input').forEach(input => input.addEventListener('input',calculate));
   calculate();
 
   // Definitions come from the glossary, so each is written once. Without this script the links still jump there.
